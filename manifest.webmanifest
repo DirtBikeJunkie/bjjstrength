@@ -1,7 +1,7 @@
 {
-  "name": "BJJ Kettlebell Plan",
+  "name": "BJJ Plan",
   "short_name": "BJJ Plan",
-  "description": "Two single-kettlebell strength days a week for BJJ, plus game-plan flowcharts.",
+  "description": "Log your BJJ classes, track stripes and techniques, and review your game-plan flowcharts.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

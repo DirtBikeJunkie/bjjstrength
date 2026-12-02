@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BJJ Kettlebell Plan</title>
+<title>BJJ Plan</title>
 <meta name="theme-color" content="#F3F5F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14181D" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,24 +58,33 @@
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-/* Bottom padding clears the tab bar, and on workout tabs the floating timer too. */
-.wrap{max-width:640px;margin:0 auto;padding:20px 16px calc(var(--bar-h) + 60px + 24px + env(safe-area-inset-bottom,0px))}
-body.flows .wrap,body.home .wrap{padding-bottom:calc(var(--bar-h) + 24px + env(safe-area-inset-bottom,0px))}
+/* Bottom padding clears the fixed tab bar. */
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px calc(var(--bar-h) + 24px + env(safe-area-inset-bottom,0px))}
 h1{font:800 clamp(2rem,8vw,3rem)/0.95 "Barlow Condensed","Arial Narrow",sans-serif;margin:6px 0 6px;letter-spacing:-0.01em}
 .sub{color:var(--muted);margin:0 0 18px;font-size:.95rem}
+.why{color:var(--muted);font-size:.92rem;margin:4px 0 12px}
 .vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+[hidden]{display:none!important}
 
 /* Shared card surface: soft elevation in light, hairline in dark. */
-.card,.ex,.pcard,.stat,.chart,.beltpanel{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);box-shadow:var(--shadow)}
+.today,.pcard,.stat,.chart,.beltpanel{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* One section per tab, picked by the view class on <body>. */
+.view{display:none}
+body.home #v-home,body.techniques #v-techniques,body.flows #v-flows{display:block}
 
 /* The belt */
 .belt{position:relative;height:36px;border-radius:8px;background:var(--beltc,#F4F4F2);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--hairline);--barc:#000;--stitch:#1A1D21}
 .belt .stitch{position:absolute;left:10px;right:122px;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,var(--stitch) 0 6px,transparent 6px 10px);opacity:.25}
-.belt .fill{position:absolute;left:10px;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;width:0;background:var(--stitch);transition:width .35s ease}
 .belt .bar{position:absolute;right:14px;top:0;bottom:0;width:96px;background:var(--barc);display:flex;gap:6px;align-items:center;justify-content:flex-start;padding-left:10px}
-[hidden]{display:none!important}
-.beltedit{background:none;border:none;color:var(--mat);font:600 .9rem Barlow,sans-serif;cursor:pointer;padding:4px 0;min-height:32px}
+.belt .stripe{width:9px;height:100%;background:var(--tape);opacity:.15;transition:opacity .3s}
+.belt .stripe.on{opacity:1}
+.beltmeta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:.9rem;margin:6px 0 20px}
+.beltmeta b{color:var(--ink);font-weight:600}
+.beltedit{flex:none;background:none;border:none;color:var(--mat);font:600 .9rem Barlow,sans-serif;cursor:pointer;padding:4px 0;min-height:32px}
 .beltpanel{padding:14px;margin:-10px 0 22px}
+.beltpanel .finish{margin:0}
+.panelh{font:600 .78rem/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 10px}
 .belt-colors{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .bc{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 12px 0 8px;min-height:40px;font:600 .88rem Barlow,sans-serif;cursor:pointer}
 .bc i{width:16px;height:16px;border-radius:50%;border:1px solid var(--line)}
@@ -84,71 +93,84 @@ h1{font:800 clamp(2rem,8vw,3rem)/0.95 "Barlow Condensed","Arial Narrow",sans-ser
 .stripe-step button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 1.2rem Barlow,sans-serif;cursor:pointer}
 .stripe-step button:disabled{opacity:.4;cursor:default}
 .stripe-step b{font:800 1.5rem/1 "Barlow Condensed","Arial Narrow",sans-serif;min-width:16px;text-align:center}
-.belt .stripe{width:9px;height:100%;background:var(--tape);opacity:.15;transition:opacity .3s}
-.belt .stripe.on{opacity:1}
-.beltmeta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.9rem;margin:6px 0 20px}
+.beltpanel .field{margin:14px 0 0}
 
-.finish{display:block;width:100%;border:none;background:var(--mat);color:var(--done-ink);border-radius:14px;padding:16px;font:700 1.05rem Barlow,sans-serif;cursor:pointer;margin:4px 0 8px;box-shadow:0 6px 16px color-mix(in srgb,var(--mat) 35%,transparent);transition:transform .12s}
+/* Buttons and form fields */
+.finish{display:block;width:100%;border:none;background:var(--mat);color:var(--done-ink);border-radius:14px;padding:16px;font:700 1.05rem Barlow,sans-serif;cursor:pointer;margin:4px 0 8px;box-shadow:0 6px 16px color-mix(in srgb,var(--mat) 35%,transparent);transition:transform .12s,background .15s}
 .finish:active{transform:scale(.98)}
+.finish.armed{background:var(--rank);box-shadow:0 6px 16px color-mix(in srgb,var(--rank) 35%,transparent)}
 .saved{color:var(--mat);font-weight:600;min-height:1.4em;margin:0 0 10px}
+.field{display:block;margin:0 0 12px}
+.field>span{display:block;color:var(--muted);font-size:.82rem;font-weight:600;margin-bottom:4px}
+.field input,.field textarea{display:block;width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--hairline);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font:inherit;-webkit-appearance:none;appearance:none}
+.field textarea{min-height:84px;resize:vertical}
+.field input::-webkit-date-and-time-value{text-align:left}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted);opacity:.75}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--hairline);border-radius:14px;margin:0 0 12px}
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.segopt{appearance:none;border:none;background:none;color:var(--muted);border-radius:11px;min-height:40px;padding:8px 4px;text-align:center;cursor:pointer;font:600 .92rem Barlow,sans-serif;transition:background .15s,color .15s}
+.segopt[aria-pressed="true"]{background:var(--mat-soft);color:var(--mat)}
+
+/* Home: log a class, then progress */
+.hsec{font:600 1.1rem/1.3 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+.today{padding:16px}
+.today .eyebrow{margin:0 0 2px;color:var(--mat);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.today h2{font:800 2rem/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
+.today .why{margin:4px 0 14px}
+.today .why b{color:var(--ink);font-weight:600}
+.today .finish{margin:4px 0 0}
+.today .saved{margin:8px 0 0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .stat{padding:12px 12px 10px}
 .stat b{display:block;font:800 2.2rem/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.stat small{font-size:1rem}
 .stat span{color:var(--muted);font-size:.72rem;line-height:1.2;display:block;margin-top:6px;text-transform:uppercase;letter-spacing:.04em}
 .pcard{padding:16px 14px;margin-bottom:14px}
 .pcard h2{font:600 1.4rem/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 4px}
 .pcard .why{margin:0 0 10px}
 .pcard svg{width:100%;height:auto;display:block}
-.pcard select{width:100%;padding:12px;border:1px solid var(--hairline);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font:inherit;margin-bottom:10px}
 .pchart .bar{fill:var(--mat)}
 .pchart .bar.zero{fill:var(--line)}
-.pchart .goal{stroke:var(--rank);stroke-width:1.5;stroke-dasharray:4 4}
 .pchart .grid{stroke:var(--line);stroke-width:1}
 .pchart text{fill:var(--muted);font:500 11px Barlow,sans-serif}
-.pchart text.gl{fill:var(--rank)}
-.pchart .ln{stroke:var(--mat);stroke-width:2.5;fill:none;stroke-linejoin:round}
-.pchart .pt{fill:var(--mat)}
-.change{font-weight:600}
 .log{list-style:none;margin:0;padding:0}
 .log li{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .log li:first-child{border-top:none}
-.log .when{font-weight:600;min-width:64px}
-.log .what{color:var(--muted);font-size:.9rem;flex:1}
-.log button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:var(--radius-sm);padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.log .when{font-weight:600;min-width:64px;flex:none}
+.log .what{font-size:.92rem;flex:1;min-width:0;overflow-wrap:anywhere}
+.log .note{display:block;color:var(--muted);font-size:.85rem;margin-top:2px}
+.log button{flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:var(--radius-sm);padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer}
 .log button.armed{border-color:var(--rank);color:var(--rank)}
+
+/* Technique checklist */
+.tech{list-style:none;margin:0;padding:0}
+.tech li{padding:14px 0;border-top:1px solid var(--line)}
+.tech li:first-child{border-top:none;padding-top:6px}
+.tech h3{font:600 1.2rem/1.15 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
+.tech p{color:var(--muted);font-size:.88rem;margin:2px 0 10px}
+.tech .seg{margin:0}
+.tech .segopt{font-size:.84rem}
+.goflow{display:block;margin:6px 0 0;background:none;border:none;padding:8px 0;min-height:40px;color:var(--mat);font:600 .92rem Barlow,sans-serif;cursor:pointer}
+
+/* Shared horizontal pill picker (techniques and game plan) */
+.picker{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+.picker::-webkit-scrollbar{display:none}
+.pick{flex:none;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 .9rem Barlow,sans-serif;cursor:pointer}
+.pick[aria-selected="true"]{border-color:var(--mat);background:var(--mat-soft)}
+.pick .pc{color:var(--muted);font-weight:500;margin-left:2px}
+.pick.starter{border-style:dashed}
 
 /* Game plan flowcharts */
 :root{--go:#3CC9B5;--act:#7DB3F5;--key:#F39BDA;--dec:#F7E58A;--node-ink:#10202A;--tone-a:#F8CACA;--tone-b:#BDF0C4;--tone-c:#EBDDF3}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--go:#2FAE9C;--act:#6A9FDF;--key:#D985C4;--dec:#DCCB6E;--node-ink:#0B141A;--tone-a:#D9A3A3;--tone-b:#93CE9C;--tone-c:#C5B3D1}}
 :root[data-theme="dark"]{--go:#2FAE9C;--act:#6A9FDF;--key:#D985C4;--dec:#DCCB6E;--node-ink:#0B141A;--tone-a:#D9A3A3;--tone-b:#93CE9C;--tone-c:#C5B3D1}
-body.flows .workout-only,body.home .workout-only{display:none}
-body.flows .belt-area{display:none}
-#flows{display:none}
-body.flows #flows{display:block}
-.home-only{display:none}
-body.home .home-only{display:block}
-.hsec{font:600 1.1rem/1.3 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
-.today{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
-.today .eyebrow{margin:0 0 2px;color:var(--mat);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
-.today h2{font:800 2rem/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
-.today .why{margin:4px 0 14px}
-.today .finish{margin:0}
-.dayseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--hairline);border-radius:14px;box-shadow:var(--shadow);margin-bottom:16px}
-.dayopt{appearance:none;border:none;background:none;color:var(--muted);border-radius:11px;padding:10px 8px;text-align:center;cursor:pointer;font:inherit;transition:background .15s,color .15s}
-.dayopt b{display:block;font:700 1.1rem/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
-.dayopt span{display:block;font-size:.74rem;line-height:1.25;margin-top:3px}
-.dayopt[aria-selected="true"]{background:var(--mat-soft);color:var(--ink)}
-.dayopt[aria-selected="true"] b{color:var(--mat)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin-bottom:14px}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:16px;height:12px;display:inline-block;border-radius:3px}
-.picker{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
-.picker::-webkit-scrollbar{display:none}
-.pick{flex:none;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 .9rem Barlow,sans-serif;cursor:pointer}
-.pick[aria-selected="true"]{border-color:var(--mat);background:var(--mat-soft)}
 .chart{padding:18px 14px 20px}
 .chart h2{font:600 1.6rem/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 2px;text-align:center}
 .chart .why{text-align:center;margin:0 0 14px}
+.chart .tag{display:table;margin:-6px auto 14px;padding:3px 10px;border:1px dashed var(--line);border-radius:999px;color:var(--muted);font-size:.78rem}
 .flow{display:flex;flex-direction:column;align-items:center}
 .node{color:var(--node-ink);padding:10px 12px;text-align:center;font-weight:600;font-size:.9rem;line-height:1.25;width:100%;max-width:240px}
 .n-start,.n-result{background:var(--go);border-radius:999px;padding:10px 16px}
@@ -181,7 +203,6 @@ body.home .home-only{display:block}
 .outs .node{transition:opacity .2s}
 .outs .dim{opacity:.3}
 .outs small{color:var(--muted);font-size:.78rem;text-align:center}
-@media (prefers-reduced-motion:reduce){.outs .node{transition:none}}
 
 /* Bottom tab bar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);padding:0 0 env(safe-area-inset-bottom,0px);background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
@@ -196,251 +217,340 @@ body.home .home-only{display:block}
 .tab[aria-selected="true"]::before{transform:translateX(-50%) scaleX(1)}
 .tab:active{color:var(--mat)}
 
-.warm{border-left:4px solid var(--mat);padding:4px 0 4px 12px;margin:0 0 18px;color:var(--muted)}
-.warm strong{color:var(--ink)}
-
-.ex{padding:16px;margin-bottom:14px}
-.ex.complete{box-shadow:inset 0 0 0 2px var(--mat),var(--shadow)}
-.top{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start;margin-bottom:12px}
-.exhead{flex-wrap:wrap}
-.top .why{margin-bottom:0}
-.fig{width:120px;aspect-ratio:200/180;background:var(--mat-soft);border-radius:12px;display:block;cursor:pointer}
-@media (min-width:520px){.top{grid-template-columns:160px 1fr}.fig{width:160px}}
-.fig .body{stroke:var(--ink);stroke-width:6;stroke-linecap:round;fill:none}
-.fig .head{fill:var(--ink)}
-.fig .eq{stroke:var(--muted);stroke-width:3;stroke-linecap:round;fill:none}
-.fig .pad{stroke:var(--muted);stroke-width:10;stroke-linecap:round;fill:none;opacity:.7}
-.fig .eqf{fill:var(--muted)}
-.fig .cable{stroke:var(--mat);stroke-width:2.5;fill:none}
-.fig .grip{fill:var(--rank)}
-.fig .towel{stroke:var(--rank);stroke-width:4;stroke-linecap:round}
-.fig .note{fill:var(--muted);font:600 13px Barlow,sans-serif}
-.paused-tag{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}
-.exhead{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.exhead h2{font:600 1.45rem/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
-.rx{color:var(--muted);white-space:nowrap;font-weight:600;font-size:.82rem;background:var(--bg);border-radius:999px;padding:4px 10px}
-.why{color:var(--muted);font-size:.92rem;margin:4px 0 12px}
-.sets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.set{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 1rem Barlow,sans-serif;cursor:pointer;transition:transform .12s,background .15s,border-color .15s}
-.set:active{transform:scale(.92)}
-.set.on{background:var(--done);border-color:var(--done);color:var(--done-ink)}
-.weight{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}
-.weight input{width:76px;height:44px;padding:0 10px;border:1px solid var(--hairline);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font:inherit}
-.weight input:focus-visible{outline:2px solid var(--mat);outline-offset:0}
-details{margin-top:12px}
-summary{cursor:pointer;color:var(--mat);font-weight:600;display:inline-block;background:var(--mat-soft);border-radius:999px;padding:7px 14px;font-size:.9rem;list-style:none}
-summary::-webkit-details-marker{display:none}
-details[open] summary{margin-bottom:4px}
-details p{margin:8px 0 4px}
-.how{color:var(--mat);font-weight:600}
-button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--rank);outline-offset:2px}
-
-.tips{color:var(--muted);font-size:.92rem;margin-top:22px}
-.tips p{margin:6px 0}
-.reset{margin-top:14px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:var(--radius-sm);padding:10px 14px;font:inherit;cursor:pointer}
-
-/* Floating rest timer, sits just above the tab bar on workout tabs. */
-.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bar-h) + 12px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),420px);z-index:5;padding:8px 8px 8px 18px;background:var(--surface);border:1px solid var(--hairline);border-radius:999px;box-shadow:var(--shadow-float)}
-.timer .in{display:flex;align-items:center;gap:8px}
-.clock{font:800 1.7rem/1 "Barlow Condensed","Arial Narrow",sans-serif;min-width:62px;font-variant-numeric:tabular-nums}
-.clock.zero{color:var(--rank);animation:pulse .6s ease 3}
-@keyframes pulse{50%{transform:scale(1.08)}}
-.tbtn{border:none;background:var(--mat);color:var(--done-ink);border-radius:999px;min-height:38px;padding:0 14px;font:600 .9rem Barlow,sans-serif;cursor:pointer}
-.tbtn.ghost{background:none;color:var(--muted);border:1px solid var(--line)}
-.timer label{color:var(--muted);font-size:.82rem;margin-right:auto}
-@media (prefers-reduced-motion:reduce){.belt .fill,.belt .stripe,.set,.finish,.tab,.tab::before{transition:none}.clock.zero{animation:none}}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--rank);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.belt .stripe,.finish,.segopt,.tab,.tab::before,.outs .node{transition:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <h1>BJJ Kettlebell Plan</h1>
-  <p class="sub" id="sub">Two kettlebell days a week, one bell. Watch each figure to see the movement (tap it to pause), and tap a circle when you finish a set.</p>
+  <h1>BJJ Plan</h1>
+  <p class="sub" id="sub"></p>
 
-  <div class="belt belt-area" id="belt" role="img" aria-label="White belt, 1 stripe">
-    <div class="stitch"></div>
-    <div class="fill" id="fill"></div>
-    <div class="bar"><i class="stripe"></i><i class="stripe"></i><i class="stripe"></i><i class="stripe"></i></div>
-  </div>
-  <div class="beltmeta belt-area"><span id="count">0 of 0 sets</span><button class="beltedit" id="beltedit" aria-expanded="false" aria-controls="beltpanel">Edit belt</button></div>
-  <div class="beltpanel belt-area" id="beltpanel" hidden>
-    <div class="belt-colors" id="beltcolors" role="group" aria-label="Belt color"></div>
-    <div class="stripe-step"><span>Stripes</span><button id="sminus" aria-label="Remove a stripe">−</button><b id="snum">1</b><button id="splus" aria-label="Add a stripe">+</button></div>
-  </div>
+  <section id="v-home" class="view" aria-label="Home">
+    <div class="belt" id="belt" role="img" aria-label="White belt, 1 stripe">
+      <div class="stitch"></div>
+      <div class="bar"><i class="stripe"></i><i class="stripe"></i><i class="stripe"></i><i class="stripe"></i></div>
+    </div>
+    <div class="beltmeta"><span id="since"></span><button class="beltedit" id="beltedit" aria-expanded="false" aria-controls="beltpanel">Edit belt</button></div>
+    <div class="beltpanel" id="beltpanel" hidden>
+      <button class="finish" id="promote">Got my next stripe</button>
+      <h3 class="panelh">Fix your rank</h3>
+      <div class="belt-colors" id="beltcolors" role="group" aria-label="Belt color"></div>
+      <div class="stripe-step"><span>Stripes</span><button id="sminus" aria-label="Remove a stripe">−</button><b id="snum">1</b><button id="splus" aria-label="Add a stripe">+</button></div>
+      <label class="field"><span>Current rank since</span><input type="date" id="sincedate"></label>
+    </div>
 
-  <section id="home" class="home-only" aria-label="Home">
-    <div id="today"></div>
+    <div class="today">
+      <p class="eyebrow" id="eyebrow">Today</p>
+      <h2>Log a class</h2>
+      <p class="why" id="focus"></p>
+      <div class="seg" id="gi" role="group" aria-label="Class type">
+        <button class="segopt" data-gi="1" aria-pressed="true">Gi</button>
+        <button class="segopt" data-gi="0" aria-pressed="false">No-gi</button>
+      </div>
+      <label class="field"><span>Date</span><input type="date" id="cdate"></label>
+      <label class="field"><span>What did you cover?</span><input id="ctopic" autocomplete="off" placeholder="e.g. Mount escapes"></label>
+      <label class="field"><span>What worked, what to fix</span><textarea id="cnote" rows="3" placeholder="e.g. Hit the trap and roll once. Kept losing the frame on the elbow-knee."></textarea></label>
+      <button class="finish" id="logclass">Log class</button>
+      <p class="saved" id="saved" role="status"></p>
+    </div>
+
     <h2 class="hsec">Progress</h2>
     <section id="progress" aria-label="Progress"></section>
   </section>
 
-  <div class="dayseg workout-only" role="tablist" aria-label="Workout day">
-    <button class="dayopt" role="tab" data-day="day1"><b>Day 1</b><span>Swing, pull, grip · Tue/Sat</span></button>
-    <button class="dayopt" role="tab" data-day="day2"><b>Day 2</b><span>Get-up, pull, hips · Thu/Sun</span></button>
-  </div>
-  <p class="warm workout-only"><strong>Warm up first:</strong> 5–10 minutes of easy movement, some hip and shoulder mobility, then two light sets of swings.</p>
-
-  <section id="list" class="workout-only"></section>
-  <section id="flows" aria-label="Game plan"></section>
-
-  <div class="tips workout-only">
-    <button class="finish" id="finish">Finish workout</button>
-    <p class="saved" id="saved" role="status"></p>
-    <p>One bell does everything here. When a set feels easy, add reps or slow the lowering down before you reach for a heavier bell.</p>
-    <p>Pick a weight where the last 2–3 reps are hard but your form stays clean. Go lighter for the first two weeks, especially on get-ups and presses.</p>
-    <p>Rest 60–90 seconds between sets. Swings and cleans are power work — end the set when the bell starts to slow down.</p>
-    <p>Keep lifting away from your hardest rolling days.</p>
-    <button class="reset" id="reset">Clear today’s sets</button>
-  </div>
+  <section id="v-techniques" class="view" aria-label="Techniques"></section>
+  <section id="v-flows" class="view" aria-label="Game plan"></section>
 </main>
 
-<div class="timer workout-only">
-  <div class="in">
-    <div class="clock" id="clock">1:30</div>
-    <label for="clock">Rest timer</label>
-    <button class="tbtn ghost" data-sec="60">60s</button>
-    <button class="tbtn" data-sec="90">90s</button>
-  </div>
-</div>
-
 <nav class="tabbar" role="tablist" aria-label="Sections">
-  <button class="tab" role="tab" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-3"/></svg><b>Home</b><span class="vh">Your history</span></button>
-  <button class="tab" role="tab" data-view="workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M8.2 7.5h7.6a1 1 0 0 1 .9.6 7 7 0 1 1-9.4 0 1 1 0 0 1 .9-.6Z"/></svg><b>Workout</b><span class="vh">Day 1 and Day 2</span></button>
+  <button class="tab" role="tab" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-3"/></svg><b>Home</b><span class="vh">Classes and belt</span></button>
+  <button class="tab" role="tab" data-view="techniques"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5 5.5 8l3-3M4 12.5 5.5 14l3-3M4 18.5 5.5 20l3-3"/><path d="M12 6.5h8M12 12.5h8M12 18.5h8"/></svg><b>Techniques</b><span class="vh">Your technique list</span></button>
   <button class="tab" role="tab" data-view="flows"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M12 7v4M12 11l-6 6M12 11l6 6"/></svg><b>Game plan</b><span class="vh">Your flowcharts</span></button>
 </nav>
 
 <script>
-const PLAN = {
-  day1: [
-    {name:"Two-hand swing", sets:5, reps:"15", why:"Hip power for bridging, sweeps and scrambles.", cue:"Hike the bell back past your hips, then snap your hips forward. Your arms stay relaxed — the bell floats, you don’t lift it."},
-    {name:"Goblet squat", sets:3, reps:"10", why:"Leg drive for standing up and passing.", cue:"Hold the horns at your chest. Sit down between your heels with your elbows inside your knees and your chest tall."},
-    {name:"Single-arm row", sets:4, reps:"10 / side", why:"Pulling strength for grips and guard.", cue:"Hinge until your back is flat. Pull the bell to your hip, not your chest, and don’t let your shoulders twist."},
-    {name:"Gorilla row", sets:3, reps:"8 / side", why:"Big lat and grip strength for breaking posture and dragging them into you.", cue:"Wide stance, bell between your feet. Hinge until your back is flat, pull the bell to your hip and let your torso turn a little toward it. Switch hands each rep."},
-    {name:"Suitcase deadlift", sets:3, reps:"8 / side", why:"Hinge strength plus a core that resists being bent sideways.", cue:"Bell beside your foot. Stand up without letting your shoulders tilt toward it."},
-    {name:"Kettlebell clean", sets:3, reps:"6 / side", why:"Explosive pull — the same action as standing up in a scramble.", cue:"Same hike as a swing, then guide the bell around your fist into the rack. Punch through so it doesn’t bang your wrist."},
-    {name:"Suitcase carry", sets:3, reps:"40 steps", why:"Grip endurance and an anti-lean core, like carrying someone’s weight.", cue:"One bell, one side. Walk tall and level, and switch hands each set."}
-  ],
-  day2: [
-    {name:"Turkish get-up", sets:2, reps:"2 / side", why:"Standing up with weight on you — bridges, hip escapes and posting in one lift.", cue:"Roll to your elbow, then your hand, sweep the leg through, lunge up. Eyes on the bell the whole way."},
-    {name:"Half-kneeling press", sets:2, reps:"8 / side", why:"Framing and posting strength overhead. Kept light on purpose — you pull more than you push.", cue:"Back knee down, ribs down. Press straight up without arching your lower back."},
-    {name:"Rear delt row", sets:3, reps:"12 / side", why:"Rear shoulders and upper back — the muscles that hold your posture when they pull on you.", cue:"Hinge forward, elbow out wide. Lift the bell toward your upper chest, squeeze between your shoulder blades, lower slowly. Light bell, strict form."},
-    {name:"Kettlebell pullover", sets:3, reps:"10", why:"Lats that stop them from breaking your posture, plus a stretch across the chest.", cue:"Lie on the floor, knees bent, bell held by the horns over your chest with straight arms. Lower it behind your head until it almost touches the floor, then pull it back over your chest with your lats."},
-    {name:"Single-leg deadlift", sets:3, reps:"8 / side", why:"Base and balance when they attack the leg you’re standing on.", cue:"Hinge over the standing leg with your back leg straight behind you. Keep your hips square to the floor."},
-    {name:"Single-arm swing", sets:3, reps:"10 / side", why:"Hip power plus a grip that has to hold on.", cue:"Same as the two-hand swing. Let the handle rotate in your hand and keep your shoulder packed."},
-    {name:"Neck work", sets:2, reps:"10", why:"Helps prevent neck injuries.", cue:"Gentle neck bridges or light neck harness work. No kettlebell needed — start very light."}
-  ]
-};
-
+const $ = id => document.getElementById(id);
 const KEY = "bjj-plan-v1";
 let state = {};
 try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { state = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} };
+/* Anything typed by the user goes through innerHTML, so escape it. */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
 
-/* `view` is the tab (home / workout / flows); `day` is the workout day shown inside
-   the Workout tab and is remembered. Old #day1 / #day2 / #progress links still work. */
-let day = state.day === "day2" ? "day2" : "day1";
-function fromHash(){
-  const h = location.hash.slice(1);
-  if (h === "day1" || h === "day2") { day = h; state.day = h; save(); return "workout"; }
-  if (h === "workout" || h === "flows") return h;
-  return "home";
-}
+/* Three tabs. Anything else, including #workout, #day1, #day2 and #progress links
+   from the old kettlebell version, lands on Home. */
+const VIEWS = ["home", "techniques", "flows"];
+const fromHash = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : "home"; };
 let view = fromHash();
-const WORK_SUB = "Two kettlebell days a week, one bell. Watch each figure to see the movement (tap it to pause), and tap a circle when you finish a set.";
-const FLOW_SUB = "Your flowcharts from the mat. Pick a position to review before class.";
-const PROG_SUB = "Every finished workout is saved on this phone. Here’s how you’re trending.";
+const SUBS = {
+  home: "Log every class, track your stripes, and see how often you’re getting on the mat.",
+  techniques: "A starter list of white-belt fundamentals. Mark each one as you go, and try to get your Drilling list into your rolls. Your coach’s version always wins.",
+  flows: "Your flowcharts from the mat. Pick a position to review before class."
+};
 
-/* Progress */
+/* Dates. Class and rank dates are stored as local midnight, which is what a date input means. */
 const DAY_MS = 864e5;
-const fmtDate = t => new Date(t).toLocaleDateString(undefined, {month:"short", day:"numeric"});
-const weekStart = t => { const d = new Date(t); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+const fmtDate = t => {
+  const d = new Date(t), o = {month:"short", day:"numeric"};
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
+  return d.toLocaleDateString(undefined, o);
+};
+const dayStart = t => { const d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
+const weekStart = t => { const d = new Date(dayStart(t)); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
 const weeksAgo = t => Math.round((weekStart(Date.now()) - weekStart(t)) / (7 * DAY_MS));
-const DAY_NAME = {day1:"Day 1", day2:"Day 2"};
-/* Title — subtitle for each day; the Today card splits on the dash. */
-const DAY_HEAD = {day1:"Day 1 — Swing, pull, grip · Tue/Sat", day2:"Day 2 — Get-up, pull, hips · Thu/Sun"};
+const pad = n => String(n).padStart(2, "0");
+const toInput = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const fromInput = v => { const [y, m, d] = String(v).split("-").map(Number); return y && m && d ? new Date(y, m - 1, d).getTime() : NaN; };
+const plural = (n, w, s = "s") => `${n} ${w}${n === 1 ? "" : s}`;
 
-function weeklyChart(H){
+/* Your real belt rank */
+const BELTS = {
+  white:{name:"White", c:"#F4F4F2", bar:"#000", stitch:"#1A1D21"},
+  blue:{name:"Blue", c:"#1F5FBF", bar:"#000", stitch:"#FFFFFF"},
+  purple:{name:"Purple", c:"#6B3FA0", bar:"#000", stitch:"#FFFFFF"},
+  brown:{name:"Brown", c:"#6B4423", bar:"#000", stitch:"#FFFFFF"},
+  black:{name:"Black", c:"#111111", bar:"#C8102E", stitch:"#FFFFFF"}
+};
+const ORDER = Object.keys(BELTS);
+const ORD = ["", "1st", "2nd", "3rd", "4th"];
+if (!state.rank || !BELTS[state.rank.belt]) state.rank = {belt:"white", stripes:1};
+const rankName = r => BELTS[r.belt].name + " belt" + (r.stripes ? `, ${ORD[r.stripes]} stripe` : "");
+/* One step up: the next stripe, or the next belt after four. */
+function nextRank(r){
+  if (r.stripes < 4) return {belt:r.belt, stripes:r.stripes + 1};
+  const i = ORDER.indexOf(r.belt);
+  return i < ORDER.length - 1 ? {belt:ORDER[i + 1], stripes:0} : null;
+}
+/* Classes after the day you got your current rank; null until that date is set. Stripes
+   usually come at the end of class, so the promotion day's class counts toward the old rank. */
+const classesSince = () => state.rank.since ? (state.classes || []).filter(c => c.t > state.rank.since).length : null;
+
+function paintBelt(){
+  const r = state.rank, b = BELTS[r.belt], el = $("belt");
+  el.style.setProperty("--beltc", b.c);
+  el.style.setProperty("--barc", b.bar);
+  el.style.setProperty("--stitch", b.stitch);
+  el.setAttribute("aria-label", `${b.name} belt, ${plural(r.stripes, "stripe")}`);
+  el.querySelectorAll(".stripe").forEach((s, i) => s.classList.toggle("on", i < r.stripes));
+  const n = classesSince();
+  $("since").innerHTML = n === null
+    ? `<b>${plural((state.classes || []).length, "class", "es")}</b> logged · set your rank date in Edit belt`
+    : `<b>${plural(n, "class", "es")}</b> since ${r.stripes ? "your last stripe" : `your ${b.name.toLowerCase()} belt`} · ${fmtDate(r.since)}`;
+  const nx = nextRank(r), pb = $("promote");
+  pb.hidden = !nx;
+  pb.classList.remove("armed");
+  if (nx) pb.textContent = nx.stripes ? `Got my ${ORD[nx.stripes]} stripe` : `Promoted to ${BELTS[nx.belt].name.toLowerCase()} belt`;
+  $("sincedate").value = r.since ? toInput(r.since) : "";
+  $("sincedate").max = toInput(Date.now());
+  $("snum").textContent = r.stripes;
+  $("sminus").disabled = r.stripes <= 0;
+  $("splus").disabled = r.stripes >= 4;
+  $("beltcolors").innerHTML = Object.entries(BELTS).map(([k, v]) =>
+    `<button class="bc" data-belt="${k}" aria-pressed="${k === r.belt}"><i style="background:${v.c}"></i>${v.name}</button>`).join("");
+  document.querySelectorAll(".bc").forEach(btn => btn.onclick = () => { state.rank.belt = btn.dataset.belt; save(); paintBelt(); });
+}
+$("beltedit").onclick = e => {
+  const p = $("beltpanel"), open = p.hidden;
+  p.hidden = !open; e.target.setAttribute("aria-expanded", open); e.target.textContent = open ? "Done" : "Edit belt";
+  paintBelt();
+};
+/* Promotion: two taps, logged with today's date. The stripe controls below it are for corrections only. */
+$("promote").onclick = () => {
+  const pb = $("promote"), nx = nextRank(state.rank);
+  if (!nx) return;
+  if (!pb.classList.contains("armed")){ pb.classList.add("armed"); pb.textContent = "Tap again to confirm"; return; }
+  const now = Date.now();
+  state.rank = {belt:nx.belt, stripes:nx.stripes, since:dayStart(now)};
+  (state.promos = state.promos || []).push({t:now, belt:nx.belt, stripes:nx.stripes});
+  save(); renderHome();
+};
+$("sminus").onclick = () => { state.rank.stripes = Math.max(0, state.rank.stripes - 1); save(); paintBelt(); };
+$("splus").onclick = () => { state.rank.stripes = Math.min(4, state.rank.stripes + 1); save(); paintBelt(); };
+$("sincedate").onchange = e => {
+  const t = fromInput(e.target.value);
+  if (isNaN(t)) delete state.rank.since; else state.rank.since = Math.min(t, dayStart(Date.now()));
+  save(); paintBelt(); renderProgress();
+};
+
+/* Class journal */
+function weeklyChart(times){
   const counts = Array(12).fill(0);
-  H.forEach(h => { const w = weeksAgo(h.t); if (w >= 0 && w < 12) counts[11 - w]++; });
-  const W = 320, Ht = 150, pl = 8, pr = 8, pt = 14, pb = 22;
+  times.forEach(t => { const w = weeksAgo(t); if (w >= 0 && w < 12) counts[11 - w]++; });
+  const W = 320, Ht = 150, pl = 8, pr = 8, pt = 16, pb = 22;
   const maxY = Math.max(3, ...counts), bw = (W - pl - pr) / 12;
   const y = v => pt + (Ht - pt - pb) * (1 - v / maxY);
   let s = `<line class="grid" x1="${pl}" x2="${W - pr}" y1="${y(0)}" y2="${y(0)}"/>`;
   counts.forEach((c, i) => {
     const x = pl + i * bw + 4, h = Math.max(c ? 0 : 3, y(0) - y(c));
-    s += `<rect class="bar${c ? "" : " zero"}" x="${x.toFixed(1)}" y="${(y(0) - h).toFixed(1)}" width="${(bw - 8).toFixed(1)}" height="${h.toFixed(1)}" rx="3"><title>${c} workout${c === 1 ? "" : "s"}</title></rect>`;
+    s += `<rect class="bar${c ? "" : " zero"}" x="${x.toFixed(1)}" y="${(y(0) - h).toFixed(1)}" width="${(bw - 8).toFixed(1)}" height="${h.toFixed(1)}" rx="3"><title>${plural(c, "class", "es")}</title></rect>`;
+    if (c) s += `<text x="${(x + (bw - 8) / 2).toFixed(1)}" y="${(y(0) - h - 4).toFixed(1)}" text-anchor="middle">${c}</text>`;
   });
-  s += `<line class="goal" x1="${pl}" x2="${W - pr}" y1="${y(2)}" y2="${y(2)}"/><text class="gl" x="${W - pr}" y="${y(2) - 4}" text-anchor="end">Goal: 2 a week</text>`;
-  s += `<text x="${pl}" y="${Ht - 5}">${fmtDate(weekStart(Date.now()) - 11 * 7 * DAY_MS)}</text><text x="${W - pr}" y="${Ht - 5}" text-anchor="end">This week</text>`;
-  return {svg:`<svg class="pchart" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Workouts per week for the last 12 weeks">${s}</svg>`, counts};
+  const first = new Date(weekStart(Date.now())); first.setDate(first.getDate() - 77);
+  s += `<text x="${pl}" y="${Ht - 5}">${fmtDate(first)}</text><text x="${W - pr}" y="${Ht - 5}" text-anchor="end">This week</text>`;
+  return {svg:`<svg class="pchart" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Classes per week for the last 12 weeks">${s}</svg>`, counts};
 }
 
-function weightChart(pts){
-  const W = 320, Ht = 170, pl = 40, pr = 12, pt = 14, pb = 24;
-  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
-  let lo = Math.min(...pts.map(p => p.w)), hi = Math.max(...pts.map(p => p.w));
-  if (hi - lo < 10) { const m = (hi + lo) / 2; lo = m - 5; hi = m + 5; }
-  const x = t => t1 === t0 ? (pl + W - pr) / 2 : pl + (W - pl - pr) * (t - t0) / (t1 - t0);
-  const y = v => pt + (Ht - pt - pb) * (1 - (v - lo) / (hi - lo));
-  const r = v => Math.round(v * 10) / 10;
-  let s = `<line class="grid" x1="${pl}" x2="${W - pr}" y1="${y(hi)}" y2="${y(hi)}"/><line class="grid" x1="${pl}" x2="${W - pr}" y1="${y(lo)}" y2="${y(lo)}"/>`;
-  s += `<text x="${pl - 6}" y="${y(hi) + 4}" text-anchor="end">${r(hi)}</text><text x="${pl - 6}" y="${y(lo) + 4}" text-anchor="end">${r(lo)}</text>`;
-  s += `<polyline class="ln" points="${pts.map(p => x(p.t).toFixed(1) + "," + y(p.w).toFixed(1)).join(" ")}"/>`;
-  pts.forEach(p => s += `<circle class="pt" cx="${x(p.t).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="4"><title>${fmtDate(p.t)}: ${p.w} lbs</title></circle>`);
-  s += `<text x="${pl}" y="${Ht - 6}">${fmtDate(t0)}</text><text x="${W - pr}" y="${Ht - 6}" text-anchor="end">${fmtDate(t1)}</text>`;
-  return `<svg class="pchart" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Weight over time">${s}</svg>`;
+function renderLog(){
+  $("eyebrow").textContent = "Today · " + new Date().toLocaleDateString(undefined, {weekday:"long"});
+  /* Today's focus rotates daily through whatever you've marked Drilling. */
+  const T = state.tech || {};
+  const drilling = TECH.flatMap(g => g.items.filter(it => T[it.id] === 2).map(it => ({...it, g:g.name})));
+  if (drilling.length){
+    const it = drilling[Math.floor(dayStart(Date.now()) / DAY_MS) % drilling.length];
+    $("focus").innerHTML = `Working on: <b>${it.name}</b> (${it.g}). ${it.cue}`;
+  } else {
+    $("focus").textContent = "Mark a technique as Drilling and it shows up here as your focus for class.";
+  }
+  const gi = state.gi !== false;
+  $("gi").querySelectorAll(".segopt").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.gi === "1") === gi)));
+  const d = $("cdate");
+  d.max = toInput(Date.now());
+  if (!d.value) d.value = d.max;
 }
+$("gi").querySelectorAll(".segopt").forEach(b => b.onclick = () => { state.gi = b.dataset.gi === "1"; save(); renderLog(); });
+$("logclass").onclick = () => {
+  const msg = $("saved"), t = fromInput($("cdate").value);
+  if (isNaN(t)){ msg.textContent = "Pick the date of the class first."; return; }
+  if (t > Date.now()){ msg.textContent = "That date hasn’t happened yet."; return; }
+  const gi = state.gi !== false;
+  (state.classes = state.classes || []).push({id:Date.now(), t, gi, topic:$("ctopic").value.trim(), note:$("cnote").value.trim()});
+  $("ctopic").value = ""; $("cnote").value = ""; $("cdate").value = "";
+  save(); renderHome();
+  msg.textContent = `Logged a ${gi ? "gi" : "no-gi"} class on ${fmtDate(t)}. That’s ${plural(state.classes.length, "class", "es")} so far.`;
+};
 
 function renderProgress(){
-  const box = document.getElementById("progress");
-  const H = (state.history || []).slice().sort((a, b) => a.t - b.t);
-  if (!H.length){
-    box.innerHTML = `<div class="pcard"><h2>No workouts logged yet</h2><p class="why">Check off your sets on Day 1 or Day 2, then tap “Finish workout” at the bottom. Each one you finish shows up here.</p></div>`;
-    return;
-  }
-  const wc = weeklyChart(H);
-  const thisWeek = wc.counts[11];
-  const span = Math.min(12, weeksAgo(H[0].t) + 1);
-  const hit = wc.counts.slice(12 - span).filter(c => c >= 2).length;
-
-  const names = [...PLAN.day1, ...PLAN.day2].map(e => e.name);
-  const series = n => H.flatMap(h => h.ex.filter(e => e.n === n && e.w != null).map(e => ({t:h.t, w:e.w})));
-  if (!names.includes(state.progEx)) state.progEx = names.find(n => series(n).length) || names[0];
-  const pts = series(state.progEx);
-  let trend;
-  if (pts.length >= 2){
-    const d = Math.round((pts[pts.length - 1].w - pts[0].w) * 10) / 10;
-    trend = `<p class="why"><span class="change">${d > 0 ? "+" : ""}${d} lbs</span> since ${fmtDate(pts[0].t)} (${pts[0].w} → ${pts[pts.length - 1].w} lbs)</p>` + weightChart(pts);
+  const box = $("progress");
+  const C = (state.classes || []).slice().sort((a, b) => b.t - a.t || b.id - a.id);
+  const P = (state.promos || []).slice().sort((a, b) => b.t - a.t);
+  const promos = P.length ? `<div class="pcard"><h2>Promotions</h2><ul class="log">${P.map(p =>
+    `<li><span class="when">${fmtDate(p.t)}</span><span class="what">${rankName(p)}</span><button data-promo="${p.t}">Remove</button></li>`).join("")}</ul></div>` : "";
+  if (!C.length){
+    box.innerHTML = `<div class="pcard"><h2>No classes logged yet</h2><p class="why">After class, fill in the card above and tap “Log class”. Every class shows up here and counts toward your next stripe.</p></div>${promos}`;
   } else {
-    trend = `<p class="why">${pts.length ? `Logged once at ${pts[0].w} lbs. Log it again with a weight to see a trend.` : "No weights logged for this one yet. Enter a weight before you finish a workout."}</p>`;
+    const wc = weeklyChart(C.map(c => c.t)), n = classesSince();
+    box.innerHTML = `
+      <div class="stats">
+        <div class="stat"><b>${C.length}</b><span>classes logged</span></div>
+        <div class="stat"><b>${wc.counts[11]}</b><span>this week</span></div>
+        <div class="stat"><b>${n === null ? "–" : n}</b><span>${state.rank.stripes ? "since last stripe" : "on this belt"}</span></div>
+      </div>
+      <div class="pcard"><h2>Classes per week</h2><p class="why">Last 12 weeks</p>${wc.svg}</div>
+      <div class="pcard"><h2>Recent classes</h2>
+        <ul class="log">${C.slice(0, 15).map(c =>
+          `<li><span class="when">${fmtDate(c.t)}</span><span class="what">${c.gi ? "Gi" : "No-gi"}${c.topic ? " · " + esc(c.topic) : ""}${c.note ? `<span class="note">${esc(c.note)}</span>` : ""}</span><button data-cid="${c.id}">Remove</button></li>`).join("")}</ul>
+      </div>
+      ${promos}`;
   }
-
-  const recent = H.slice().reverse().slice(0, 15);
-  box.innerHTML = `
-    <div class="stats">
-      <div class="stat"><b>${H.length}</b><span>workouts logged</span></div>
-      <div class="stat"><b>${thisWeek}<small style="font-size:1rem">/2</small></b><span>this week</span></div>
-      <div class="stat"><b>${hit}<small style="font-size:1rem">/${span}</small></b><span>weeks you hit 2</span></div>
-    </div>
-    <div class="pcard"><h2>Workouts per week</h2><p class="why">Last 12 weeks</p>${wc.svg}</div>
-    <div class="pcard"><h2>Weight trend</h2>
-      <select id="progEx" aria-label="Exercise">${names.map(n => `<option ${n === state.progEx ? "selected" : ""}>${n}</option>`).join("")}</select>
-      ${trend}
-    </div>
-    <div class="pcard"><h2>Recent workouts</h2>
-      <ul class="log">${recent.map(h => {
-        const done = h.ex.reduce((a, e) => a + e.d, 0), of = h.ex.reduce((a, e) => a + e.of, 0);
-        return `<li><span class="when">${fmtDate(h.t)}</span><span class="what">${DAY_NAME[h.day] || h.day}, ${done} of ${of} sets</span><button data-t="${h.t}">Remove</button></li>`;
-      }).join("")}</ul>
-    </div>`;
-  box.querySelector("#progEx").onchange = e => { state.progEx = e.target.value; save(); renderProgress(); };
   box.querySelectorAll(".log button").forEach(b => b.onclick = () => {
     if (!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "Tap to confirm"; return; }
-    state.history = state.history.filter(h => String(h.t) !== b.dataset.t);
-    save(); renderProgress();
+    if (b.dataset.cid) state.classes = state.classes.filter(c => String(c.id) !== b.dataset.cid);
+    else state.promos = state.promos.filter(p => String(p.t) !== b.dataset.promo);
+    save(); renderProgress(); paintBelt();
   });
 }
 
-/* Game plan data: [kind, text], kind = start | act | key | dec | result */
+function renderHome(){ paintBelt(); renderLog(); renderProgress(); }
+
+/* Technique checklist. Statuses are keyed by id, so names and cues can be reworded freely.
+   `flow` links a group to its chart in FLOWS. */
+const TECH = [
+  {id:"move", name:"Movement", items:[
+    {id:"shrimp", name:"Shrimp (hip escape)", cue:"On your side, push off your foot and drive your hips back, away from them."},
+    {id:"bridge", name:"Bridge", cue:"Heels close to your butt, drive your hips up high first, then turn over one shoulder."},
+    {id:"standup", name:"Technical stand-up", cue:"Post a hand behind you and the opposite foot, lift your hips, and swing the other leg back under you."},
+    {id:"breakfall", name:"Breakfall", cue:"Tuck your chin and slap the mat with your arms as your back lands."},
+    {id:"forward-roll", name:"Forward roll", cue:"Roll diagonally over the back of one shoulder, never over your head and neck."}
+  ]},
+  {id:"mount-b", name:"Mount: bottom", flow:"mount-esc", items:[
+    {id:"upa", name:"Trap and roll (upa)", cue:"Trap one of their arms and the foot on the same side, then bridge high and roll toward that side."},
+    {id:"elbow-knee", name:"Elbow-knee escape", cue:"Frame on their hip, shrimp to bring your elbow and knee together, then slip your leg back in."}
+  ]},
+  {id:"mount-t", name:"Mount: top", items:[
+    {id:"mount-keep", name:"Staying in mount", cue:"Stay low with your hands posted wide, and hook your feet under their legs when they bridge."},
+    {id:"mount-americana", name:"Americana", cue:"Pin their wrist to the mat with the elbow bent, thread your arm under and grab your own wrist, then slide their hand toward their hip."},
+    {id:"mount-collar", name:"Cross collar choke", cue:"Gi only. First hand deep in the collar, second hand in the other side, then bring your elbows toward the mat."},
+    {id:"mount-armbar", name:"Arm bar", cue:"Climb high, trap the arm to your chest, swing a leg over their head, then squeeze your knees and lift your hips."}
+  ]},
+  {id:"side", name:"Side control", flow:"sc-top", items:[
+    {id:"sc-americana", name:"Americana", cue:"Pin the near wrist with the elbow bent, figure-four your arms, then slide their hand toward their hip."},
+    {id:"sc-kimura", name:"Kimura", cue:"Figure-four grip on the wrist, keep their elbow tight to you, and turn their hand behind their back."},
+    {id:"knee-slide", name:"Side control to mount", cue:"Keep your chest heavy, slide your knee across their belly, and post it on the far side."},
+    {id:"sc-frame", name:"Frame and shrimp to guard", cue:"Bottom: frames on their hip and neck, shrimp away, and pull your knee in between you."},
+    {id:"sc-underhook", name:"Underhook to knees", cue:"Bottom: get the near underhook, turn into them and come up onto your knees."}
+  ]},
+  {id:"cg-b", name:"Closed guard: bottom", flow:"cg-bottom", items:[
+    {id:"scissor", name:"Scissor sweep", cue:"Collar and sleeve grips, shin across their belly, then chop their knee with your bottom leg as you pull them over."},
+    {id:"hip-bump", name:"Hip bump sweep", cue:"When they sit up, post a hand behind you, reach over their shoulder, and bump your hips into them."},
+    {id:"cg-kimura", name:"Kimura", cue:"When they post a hand, grab the wrist, sit up to figure-four, then fall back and turn the arm behind them."},
+    {id:"triangle", name:"Triangle", cue:"One arm in, one arm out. Shin across the back of their neck, lock behind your knee, then angle off."},
+    {id:"cg-armbar", name:"Arm bar", cue:"Control the arm across your chest, foot on their hip, swing your leg over their head and lift your hips."},
+    {id:"guillotine", name:"Guillotine", cue:"When their head drops, wrap the neck under the chin, close your guard, then pull up while your legs push their hips away."}
+  ]},
+  {id:"cg-t", name:"Closed guard: top", flow:"cg-top", items:[
+    {id:"cg-posture", name:"Posture", cue:"Back straight, head up, hands on their hips. Don’t reach in or put a hand on the mat."},
+    {id:"cg-break-knee", name:"Kneeling guard break", cue:"Knee to their tailbone, step the other knee back at an angle, and push down on their thigh to open the legs."},
+    {id:"cg-break-stand", name:"Standing guard break", cue:"Stand one foot at a time with a strong grip, then step back so their ankles come apart."}
+  ]},
+  {id:"back", name:"Back", flow:"back-top", items:[
+    {id:"seatbelt", name:"Seatbelt and hooks", cue:"One arm over the shoulder, one under the armpit, hands locked at their chest, heels hooked inside their thighs."},
+    {id:"rnc", name:"Rear naked choke", cue:"Choking arm deep under the chin, hand on your other biceps, other hand behind their head, then squeeze."},
+    {id:"bow-arrow", name:"Bow and arrow choke", cue:"Gi only. Deep collar grip, grab their pants at the knee, then drop to your side and stretch them out."},
+    {id:"back-escape", name:"Back escape", cue:"Bottom: hands protect your neck, shoulders to the mat on the choking-arm side, clear their top leg and turn in."}
+  ]},
+  {id:"half", name:"Half guard", flow:"half", items:[
+    {id:"knee-shield", name:"Knee shield", cue:"Bottom: your top knee across their belly keeps them from flattening you out."},
+    {id:"half-underhook", name:"Underhook", cue:"Bottom: get up on your side, win the underhook and come up to your knees."},
+    {id:"knee-slice", name:"Knee slice pass", cue:"Top: crossface and underhook, slide your knee across their thigh to the mat, and drop your hip through."}
+  ]}
+];
+const STATUS = [null, {b:"Learned", l:"learned"}, {b:"Drilling", l:"drilling"}, {b:"Hitting", l:"hitting in rolls"}];
+
+/* Keep the selected pill in view without jumping the page when a picker re-renders. */
+function fixPicker(box, x){
+  const p = box.querySelector(".picker"); if (!p) return;
+  p.scrollLeft = x;
+  const s = p.querySelector('[aria-selected="true"]'); if (!s) return;
+  const sx = s.offsetLeft - p.offsetLeft;
+  if (sx < p.scrollLeft || sx + s.offsetWidth > p.scrollLeft + p.clientWidth) p.scrollLeft = sx - 16;
+}
+
+function renderTechniques(){
+  const box = $("v-techniques"), x = box.querySelector(".picker")?.scrollLeft || 0;
+  const T = state.tech || {}, all = TECH.flatMap(g => g.items);
+  const count = test => all.filter(it => test(T[it.id] || 0)).length;
+  const g = TECH.find(grp => grp.id === state.techPos) || TECH[0];
+  box.innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${count(s => s >= 1)}<small>/${all.length}</small></b><span>learned</span></div>
+      <div class="stat"><b>${count(s => s === 2)}</b><span>drilling</span></div>
+      <div class="stat"><b>${count(s => s === 3)}</b><span>hitting in rolls</span></div>
+    </div>
+    <div class="picker" role="tablist" aria-label="Positions">${TECH.map(p =>
+      `<button class="pick" role="tab" aria-selected="${p === g}" data-g="${p.id}">${p.name} <span class="pc">${p.items.filter(it => T[it.id]).length}/${p.items.length}</span></button>`).join("")}</div>
+    <div class="pcard"><h2>${g.name}</h2>
+      <ul class="tech">${g.items.map(it => `
+        <li><h3>${it.name}</h3><p>${it.cue}</p>
+          <div class="seg s3" role="group" aria-label="${it.name}">${[1, 2, 3].map(s =>
+            `<button class="segopt" data-id="${it.id}" data-s="${s}" aria-pressed="${T[it.id] === s}" aria-label="${STATUS[s].l}">${STATUS[s].b}</button>`).join("")}</div></li>`).join("")}</ul>
+      ${g.flow ? `<button class="goflow" data-flow="${g.flow}">See the game plan →</button>` : ""}
+    </div>`;
+  box.querySelectorAll(".pick").forEach(b => b.onclick = () => { state.techPos = b.dataset.g; save(); renderTechniques(); });
+  /* Tapping the active status clears it back to "not yet". */
+  box.querySelectorAll(".segopt").forEach(b => b.onclick = () => {
+    const t = state.tech = state.tech || {}, s = +b.dataset.s;
+    if (t[b.dataset.id] === s) delete t[b.dataset.id]; else t[b.dataset.id] = s;
+    save(); renderTechniques();
+  });
+  const go = box.querySelector(".goflow");
+  if (go) go.onclick = () => { state.flow = go.dataset.flow; save(); location.hash = "flows"; };
+  fixPicker(box, x);
+}
+
+/* Game plan data: [kind, text], kind = start | act | key | dec | result.
+   The first five are your own charts; keep their wording. `starter` charts are general
+   white-belt fundamentals added later, and are labelled as such in the app. */
 const FLOWS = [
   {id:"sc-top", pick:"Side control: top", title:"Side control", sub:"Top", start:"Top", branches:[
     [["act","Double underhooks"],["key","Flat (both shoulders down on the mat)"],["result","Upgrade position (chest to chest, mount)"]],
@@ -460,6 +570,24 @@ const FLOWS = [
   ]},
   {id:"rdlr", pick:"Reverse De La Riva", title:"Reverse De La Riva", sub:"Standing passer vs belly-up player", start:"Reverse De La Riva (ankle grip & knee to knee)", via:"Hook for leg", branches:[
     [["act","Push / pull (space)"],["key","X guard"],["key","Move leg over head"],["key","Grab double ankle grip"],["key","Take back, chest to back"]]
+  ]},
+  {id:"mount-esc", starter:true, pick:"Mount: escape", title:"Mount escapes", sub:"Bottom", start:"Mounted", via:"Elbows in, protect your neck", branches:[
+    [["act","Trap an arm and the same-side foot"],["key","Bridge high, roll to the trapped side"],["result","Top, in their closed guard"]],
+    [["act","Frame on their hip"],["key","Shrimp, elbow to knee"],["key","Leg back in (half guard, then guard)"],["result","Guard"]]
+  ]},
+  {id:"cg-bottom", starter:true, pick:"Closed guard: attack", title:"Closed guard attacks", sub:"Bottom", start:"Closed guard", via:"Break their posture", branches:[
+    [["act","Pull them down, control an arm"],["dec","Where’s their arm?"],{fork:[{q:"Posted on the mat?",to:"Kimura",tone:"a"},{q:"One in, one out?",to:"Triangle",tone:"b"},{q:"Pushing your chest?",to:"Arm bar",tone:"c"}]}],
+    [["dec","They sit up tall"],["act","Sit up, post a hand behind you"],["result","Hip bump sweep (to mount)"]]
+  ]},
+  {id:"cg-top", starter:true, pick:"Closed guard: pass", title:"Passing closed guard", sub:"Top", start:"In their closed guard", via:"Posture first: back straight, hands on hips", branches:[
+    [["act","Kneeling: knee to their tailbone"],["key","Other knee back, push their thigh down"],["key","Legs open: pin a leg and pass"],["result","Side control"]],
+    [["act","Standing: one foot up, then the other"],["key","Stand tall, step back to open the ankles"],["key","Control their knees and pass"],["result","Side control"]]
+  ]},
+  {id:"back-top", starter:true, pick:"Back: attack", title:"Back control", sub:"Top", start:"Seatbelt and hooks in", via:"Chest glued to their back", branches:[
+    [["act","Win the hand fight"],["dec","What do they leave open?"],{fork:[{q:"Neck?",to:"Rear naked choke",tone:"a"},{q:"Collar (gi)?",to:"Bow and arrow choke",tone:"b"},{q:"Slip to the mat?",to:"Take mount",tone:"c"}]}]
+  ]},
+  {id:"back-esc", starter:true, pick:"Back: escape", title:"Back escape", sub:"Bottom", start:"They have your back", via:"Chin down, hands at your neck", branches:[
+    [["act","Pull the choking arm down with both hands"],["key","Shoulders to the mat on the choking-arm side"],["key","Clear their top leg off your hip"],["key","Turn in to face them"],["result","Top (half guard or side control)"]]
   ]}
 ];
 
@@ -477,11 +605,11 @@ function stepHTML(s, laneId){
   return `<div class="step">${nodeHTML(s[0], s[1])}</div>`;
 }
 function renderFlows(){
-  const box = document.getElementById("flows");
+  const box = $("v-flows"), x = box.querySelector(".picker")?.scrollLeft || 0;
   const cur = FLOWS.find(f => f.id === state.flow) || FLOWS[0];
   box.innerHTML = `
     <div class="picker" role="tablist" aria-label="Positions">${FLOWS.map(f =>
-      `<button class="pick" role="tab" aria-selected="${f === cur}" data-f="${f.id}">${f.pick}</button>`).join("")}</div>
+      `<button class="pick${f.starter ? " starter" : ""}" role="tab" aria-selected="${f === cur}" data-f="${f.id}">${f.pick}</button>`).join("")}</div>
     <div class="legend">
       <span><i style="background:var(--go);border-radius:6px"></i>Position or goal</span>
       <span><i style="background:var(--act);border-radius:2px"></i>Your move</span>
@@ -490,6 +618,7 @@ function renderFlows(){
     </div>
     <article class="chart">
       <h2>${cur.title}</h2><p class="why">${cur.sub}</p>
+      ${cur.starter ? `<p class="tag">Starter chart · check the details with your coach</p>` : ""}
       <div class="flow">
         <div class="step">${nodeHTML("start", cur.start)}</div>
         ${cur.via ? `<div class="via">${cur.via}</div>` : ""}
@@ -505,283 +634,20 @@ function renderFlows(){
     if (c.checked && at < 0) arr.push(i); else if (!c.checked && at > -1) arr.splice(at, 1);
     save(); renderFlows();
   });
+  fixPicker(box, x);
 }
 
-/* Which day the schedule points at today; otherwise whichever you did least recently. */
-function suggestDay(){
-  const wd = new Date().getDay();
-  if (wd === 2 || wd === 6) return "day1";
-  if (wd === 4 || wd === 0) return "day2";
-  const last = (state.history || []).slice().sort((a, b) => b.t - a.t)[0];
-  return last && last.day === "day1" ? "day2" : "day1";
-}
-function renderToday(){
-  const d = suggestDay();
-  const total = PLAN[d].reduce((a, e) => a + e.sets, 0);
-  const done = PLAN[d].reduce((a, e, i) => a + Math.min((state[d + "-" + i]?.done.length) || 0, e.sets), 0);
-  const weekday = new Date().toLocaleDateString(undefined, {weekday:"long"});
-  const [title, sub] = DAY_HEAD[d].split(" — ");
-  document.getElementById("today").innerHTML = `
-    <div class="today">
-      <p class="eyebrow">Today · ${weekday}</p>
-      <h2>${title}</h2>
-      <p class="why">${sub}</p>
-      <button class="finish start" data-day="${d}">${done ? `Continue workout · ${done} of ${total} sets` : "Start workout"}</button>
-    </div>`;
-  document.querySelector(".start").onclick = () => { location.hash = d; };
-}
 function render(){
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.view === view));
-  document.querySelectorAll(".dayopt").forEach(b => b.setAttribute("aria-selected", b.dataset.day === day));
-  const list = document.getElementById("list");
-  list.innerHTML = "";
-  figs.length = 0;
-  document.body.classList.toggle("flows", view === "flows");
-  document.body.classList.toggle("home", view === "home");
-  document.getElementById("sub").textContent = view === "flows" ? FLOW_SUB : view === "home" ? PROG_SUB : WORK_SUB;
-  if (view === "flows") { renderFlows(); return; }
-  if (view === "home") { renderToday(); renderProgress(); updateBelt(); return; }
-  PLAN[day].forEach((ex, i) => {
-    const id = day + "-" + i;
-    const s = state[id] || (state[id] = {done:[], w:""});
-    const el = document.createElement("article");
-    el.className = "ex" + (s.done.length >= ex.sets ? " complete" : "");
-    const q = encodeURIComponent(ex.name + " exercise form");
-    el.innerHTML = `
-      <div class="top">
-        <svg class="fig" viewBox="0 0 200 180" role="img" aria-label="Animated figure showing the ${ex.name} movement. Tap to pause or play."><g></g></svg>
-        <div><div class="exhead"><h2>${ex.name}</h2><span class="rx">${ex.sets} × ${ex.reps}</span></div>
-        <p class="why">${ex.why}</p></div>
-      </div>
-      <div class="sets"></div>
-      <details><summary>Form tips</summary><p>${ex.cue}</p>
-        <a class="how" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">See pictures of this exercise</a></details>`;
-    const sets = el.querySelector(".sets");
-    for (let n = 0; n < ex.sets; n++){
-      const b = document.createElement("button");
-      b.className = "set" + (s.done.includes(n) ? " on" : "");
-      b.textContent = n + 1;
-      b.setAttribute("aria-label", `${ex.name} set ${n+1}`);
-      b.setAttribute("aria-pressed", s.done.includes(n));
-      b.onclick = () => {
-        const k = s.done.indexOf(n);
-        if (k > -1) s.done.splice(k, 1); else { s.done.push(n); startTimer(lastRest); }
-        save(); render();
-      };
-      sets.appendChild(b);
-    }
-    const w = document.createElement("label");
-    w.className = "weight";
-    w.innerHTML = `Weight <input inputmode="decimal" placeholder="lbs">`;
-    const inp = w.querySelector("input");
-    inp.value = s.w;
-    inp.oninput = () => { s.w = inp.value; save(); };
-    sets.appendChild(w);
-    list.appendChild(el);
-    const f = {svg: el.querySelector(".fig"), key: ex.name};
-    f.svg.addEventListener("click", () => { toggled.has(f.key) ? toggled.delete(f.key) : toggled.add(f.key); });
-    figs.push(f);
-    drawFig(f, 0);
-  });
-  updateBelt();
+  VIEWS.forEach(v => document.body.classList.toggle(v, v === view));
+  $("sub").textContent = SUBS[view];
+  if (view === "home") renderHome();
+  else if (view === "techniques") renderTechniques();
+  else renderFlows();
 }
-
-function updateBelt(){
-  let total = 0, done = 0;
-  PLAN[day].forEach((ex, i) => { total += ex.sets; done += Math.min((state[day+"-"+i]?.done.length)||0, ex.sets); });
-  const pct = total ? done / total : 0;
-  document.getElementById("fill").style.width = `calc((100% - 132px) * ${pct})`;
-  document.getElementById("count").textContent = pct === 1 ? `Session done: all ${total} sets. Nice work.` : `${done} of ${total} sets today`;
-  paintBelt();
-}
-
-/* Your real belt rank */
-const BELTS = {
-  white:{name:"White", c:"#F4F4F2", bar:"#000", stitch:"#1A1D21"},
-  blue:{name:"Blue", c:"#1F5FBF", bar:"#000", stitch:"#FFFFFF"},
-  purple:{name:"Purple", c:"#6B3FA0", bar:"#000", stitch:"#FFFFFF"},
-  brown:{name:"Brown", c:"#6B4423", bar:"#000", stitch:"#FFFFFF"},
-  black:{name:"Black", c:"#111111", bar:"#C8102E", stitch:"#FFFFFF"}
-};
-if (!state.rank || !BELTS[state.rank.belt]) state.rank = {belt:"white", stripes:1};
-function paintBelt(){
-  const r = state.rank, b = BELTS[r.belt], el = document.getElementById("belt");
-  el.style.setProperty("--beltc", b.c);
-  el.style.setProperty("--barc", b.bar);
-  el.style.setProperty("--stitch", b.stitch);
-  el.setAttribute("aria-label", `${b.name} belt, ${r.stripes} stripe${r.stripes === 1 ? "" : "s"}`);
-  el.querySelectorAll(".stripe").forEach((s, i) => s.classList.toggle("on", i < r.stripes));
-  document.getElementById("snum").textContent = r.stripes;
-  document.getElementById("sminus").disabled = r.stripes <= 0;
-  document.getElementById("splus").disabled = r.stripes >= 4;
-  document.getElementById("beltcolors").innerHTML = Object.entries(BELTS).map(([k, v]) =>
-    `<button class="bc" data-belt="${k}" aria-pressed="${k === r.belt}"><i style="background:${v.c}"></i>${v.name}</button>`).join("");
-  document.querySelectorAll(".bc").forEach(btn => btn.onclick = () => { state.rank.belt = btn.dataset.belt; save(); paintBelt(); });
-}
-document.getElementById("beltedit").onclick = e => {
-  const p = document.getElementById("beltpanel"), open = p.hidden;
-  p.hidden = !open; e.target.setAttribute("aria-expanded", open); e.target.textContent = open ? "Done" : "Edit belt";
-};
-document.getElementById("sminus").onclick = () => { state.rank.stripes = Math.max(0, state.rank.stripes - 1); save(); paintBelt(); };
-document.getElementById("splus").onclick = () => { state.rank.stripes = Math.min(4, state.rank.stripes + 1); save(); paintBelt(); };
 
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => { location.hash = t.dataset.view; });
-document.querySelectorAll(".dayopt").forEach(b => b.onclick = () => { location.hash = b.dataset.day; });
-window.addEventListener("hashchange", () => { view = fromHash(); render(); });
-document.getElementById("finish").onclick = () => {
-  const msg = document.getElementById("saved");
-  const ex = PLAN[day].map((e, i) => {
-    const s = state[day + "-" + i] || {done:[], w:""};
-    const d = Math.min(s.done.length, e.sets), w = parseFloat(s.w);
-    return {n:e.name, d, of:e.sets, w: d && !isNaN(w) ? w : null};
-  });
-  const done = ex.reduce((a, e) => a + e.d, 0);
-  if (!done){ msg.textContent = "Check off at least one set before finishing."; return; }
-  state.history = state.history || [];
-  state.history.push({t:Date.now(), day, ex});
-  PLAN[day].forEach((e, i) => { const s = state[day + "-" + i]; if (s) s.done = []; });
-  save(); render();
-  msg.textContent = `Saved: ${done} sets logged. See it in Progress.`;
-};
-document.getElementById("reset").onclick = () => {
-  PLAN[day].forEach((ex, i) => { const s = state[day+"-"+i]; if (s) s.done = []; });
-  save(); render();
-};
-
-/* Rest timer */
-let lastRest = 90, endAt = 0, tick = null;
-const clock = document.getElementById("clock");
-const fmt = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
-function startTimer(sec){
-  lastRest = sec; endAt = Date.now() + sec*1000;
-  clearInterval(tick); clock.classList.remove("zero");
-  const step = () => {
-    const left = Math.max(0, Math.round((endAt - Date.now())/1000));
-    clock.textContent = fmt(left);
-    if (left === 0){ clearInterval(tick); clock.classList.add("zero"); if (navigator.vibrate) navigator.vibrate(300); }
-  };
-  step(); tick = setInterval(step, 250);
-}
-document.querySelectorAll(".tbtn").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".tbtn").forEach(x => x.classList.add("ghost"));
-  b.classList.remove("ghost");
-  startTimer(+b.dataset.sec);
-});
-
-/* Movement animations */
-const figs = [];
-const toggled = new Set();
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const isPaused = name => reduceMotion !== toggled.has(name);
-const rad = a => a * Math.PI / 180;
-const P = (p, a, l) => [p[0] + Math.sin(rad(a)) * l, p[1] + Math.cos(rad(a)) * l];
-const f1 = n => n.toFixed(1);
-const L = (a, b, c = "body") => `<line class="${c}" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;
-const C = (p, r, c) => `<circle class="${c}" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}"/>`;
-const T = (x, y, s) => `<text class="note" x="${x}" y="${y}">${s}</text>`;
-const mix = (a, b, k) => a + (b - a) * k;
-const mixP = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
-const floor = y => L([14, y], [186, y], "eq");
-const grip = J => C(J.hand, 5, "grip");
-
-/* A kettlebell hanging off point p, bell body in direction a (0 = straight down) */
-const dirOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI;
-function bell(p, a, s = 1){
-  const c = P(p, a, 15 * s), r = 9 * s, u = rad(a);
-  const n = [Math.cos(u) * r * 0.6, -Math.sin(u) * r * 0.6];
-  return L(p, [c[0] + n[0], c[1] + n[1]], "eq") + L(p, [c[0] - n[0], c[1] - n[1]], "eq") + C(c, r, "eqf");
-}
-/* bell carried in line with the forearm (swings, cleans) vs. hanging straight down (deadlifts, carries) */
-const held = J => bell(J.hand, dirOf(J.el, J.hand)) + grip(J);
-const hang = J => bell(J.hand, 0) + grip(J);
-/* the hinge → stand pair shared by both swing variations */
-const SWING = {
-  a:{hx:84, hy:108, t:135, ua:-30, fa:-26, th:14, sn:-16},
-  b:{hx:100, hy:106, t:180, ua:92, fa:92, th:2, sn:-2},
-  top: held
-};
-
-function joints(p){
-  const hip = [p.hx, p.hy];
-  const sh = P(hip, p.t, 50);
-  const head = P(sh, p.t + (p.nk || 0), 13);
-  const ua = p.rel ? p.t + p.ua : p.ua, fa = p.rel ? p.t + p.fa : p.fa;
-  const el = P(sh, ua, 28), hand = P(el, fa, 26);
-  const kn = P(hip, p.th, 34), foot = P(kn, p.sn, 32);
-  return {hip, sh, head, el, hand, kn, foot};
-}
-function pose(a, b0, k, lerp){
-  const b = Object.assign({}, a, b0);
-  if (lerp){ const A = joints(a), B = joints(b), J = {}; for (const n in A) J[n] = mixP(A[n], B[n], k); return J; }
-  const p = {}; for (const n in a) p[n] = typeof a[n] === "number" ? mix(a[n], b[n], k) : a[n];
-  return joints(p);
-}
-const person = J => L(J.foot, J.kn) + L(J.kn, J.hip) + L(J.hip, J.sh) + L(J.sh, J.el) + L(J.el, J.hand) + C(J.head, 10, "head");
-
-const ANIMS = {
-  /* Day 1 */
-  "Two-hand swing": Object.assign({}, SWING, {
-    eq: () => floor(172) + T(8,22,"Both hands on the handle") }),
-  "Goblet squat": { lerp:true,
-    a:{hx:100,hy:106,t:180,ua:0,fa:160,th:2,sn:-2}, b:{hx:92,hy:132,t:160,th:75,sn:-5},
-    eq: () => floor(172), top: J => bell(J.hand, 0, 0.95) + grip(J) },
-  "Single-arm row": { lerp:true,
-    a:{hx:84,hy:107,t:130,ua:5,fa:5,th:10,sn:-10}, b:{ua:-50,fa:60},
-    eq: () => floor(172), top: hang },
-  "Gorilla row": { lerp:true,
-    a:{hx:88,hy:107,t:118,ua:15,fa:15,th:14,sn:-14}, b:{ua:-40,fa:70},
-    eq: () => floor(172) + T(8,22,"Bell between your feet"), top: hang },
-  "Suitcase deadlift": { lerp:true,
-    a:{hx:100,hy:106,t:180,ua:0,fa:0,th:2,sn:-2}, b:{hx:88,hy:115,t:135,th:30,sn:-30},
-    eq: () => floor(172), top: hang },
-  "Kettlebell clean": {
-    a:{hx:84,hy:108,t:135,ua:-30,fa:-26,th:14,sn:-16}, b:{hx:100,hy:106,t:180,ua:5,fa:176,th:2,sn:-2},
-    eq: () => floor(172),
-    top: (J,k) => bell(J.hand, mix(-26,250,k), 0.95) + grip(J) },
-  "Suitcase carry": {
-    a:{hx:100,hy:108,t:178,ua:0,fa:0,th:28,sn:-26}, b:{th:-20,sn:-8},
-    eq: () => floor(172), top: hang },
-
-  /* Day 2 */
-  "Turkish get-up": { lerp:true,
-    a:{hx:100,hy:158,t:90,ua:180,fa:180,th:268,sn:272}, b:{hy:160,t:140,th:225,sn:5},
-    eq: () => floor(172) + T(8,22,"Eyes on the bell"),
-    top: J => bell(J.hand, 180) + grip(J) },
-  "Half-kneeling press": {
-    a:{hx:94,hy:140,t:180,ua:5,fa:174,th:90,sn:0}, b:{ua:180,fa:180},
-    eq: J => L(J.hip,[80,168]) + L([80,168],[62,170]) + floor(172) + T(8,22,"Back knee down"),
-    top: (J,k) => bell(J.hand, mix(215,180,k), 0.95) + grip(J) },
-  "Rear delt row": { lerp:true,
-    a:{hx:86,hy:108,t:120,ua:0,fa:0,th:8,sn:-8}, b:{ua:-80,fa:30},
-    eq: () => floor(172) + T(8,22,"Elbow out wide"), top: hang },
-  "Kettlebell pullover": {
-    a:{hx:66,hy:158,t:90,ua:180,fa:180,th:240,sn:340}, b:{ua:120,fa:120},
-    eq: () => floor(172) + T(8,22,"On your back, arms straight"),
-    top: held },
-  "Single-leg deadlift": {
-    a:{hx:100,hy:106,t:178,ua:0,fa:0,th:2,sn:-2}, b:{hx:92,t:120,th:8,sn:-8},
-    eq: (J,k) => { const kn2 = P(J.hip, mix(355,255,k), 34), ft2 = P(kn2, mix(5,250,k), 32);
-      return floor(172) + L(J.hip,kn2) + L(kn2,ft2); },
-    top: hang },
-  "Single-arm swing": Object.assign({}, SWING, { eq: () => floor(172) }),
-  "Neck work": {
-    a:{hx:96,hy:118,t:180,ua:30,fa:125,th:90,sn:0,nk:-28}, b:{nk:22},
-    eq: () => L([70,128],[124,128],"pad") + L([78,132],[78,151],"eq") + L([116,132],[116,151],"eq") + floor(151) + T(8,22,"Slow, gentle nods") }
-};
-
-function drawFig(f, k){
-  const A = ANIMS[f.key]; if (!A) return;
-  let s;
-  if (A.draw) s = A.draw(k);
-  else { const J = pose(A.a, A.b, k, A.lerp); s = (A.eq ? A.eq(J, k) : "") + person(J) + (A.top ? A.top(J, k) : ""); }
-  f.svg.querySelector("g").innerHTML = s;
-}
-function loop(t){
-  const c = (t / 3000) % 1, k = (1 - Math.cos(c * 2 * Math.PI)) / 2;
-  figs.forEach(f => { if (!isPaused(f.key)) drawFig(f, k); });
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
+window.addEventListener("hashchange", () => { view = fromHash(); $("saved").textContent = ""; render(); window.scrollTo(0, 0); });
 
 render();
 
@@ -790,7 +656,7 @@ render();
 if ("serviceWorker" in navigator){
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
-/* Ask the browser not to evict the workout history if storage gets tight. */
+/* Ask the browser not to evict your class log if storage gets tight. */
 if (navigator.storage && navigator.storage.persist){
   navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(() => {});
 }

@@ -1,10 +1,10 @@
-/* Service worker for the BJJ Kettlebell Plan.
+/* Service worker for BJJ Plan.
  *
  * The whole app is one HTML file plus fonts and icons, so the "app shell" is
  * everything. Bump CACHE whenever you edit any of it — the old cache is deleted
  * on activate, which is what makes a deploy actually reach the phone.
  */
-const CACHE = "bjj-v5";
+const CACHE = "bjj-v6";
 
 const SHELL = [
   "./",
