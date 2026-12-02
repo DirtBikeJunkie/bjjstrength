@@ -71,7 +71,7 @@ h1{font:800 clamp(2rem,8vw,3rem)/0.95 "Barlow Condensed","Arial Narrow",sans-ser
 
 /* One section per tab, picked by the view class on <body>. */
 .view{display:none}
-body.home #v-home,body.techniques #v-techniques,body.flows #v-flows{display:block}
+body.cards #v-cards,body.journal #v-journal,body.flows #v-flows{display:block}
 
 /* The belt */
 .belt{position:relative;height:36px;border-radius:8px;background:var(--beltc,#F4F4F2);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--hairline);--barc:#000;--stitch:#1A1D21}
@@ -107,17 +107,14 @@ body.home #v-home,body.techniques #v-techniques,body.flows #v-flows{display:bloc
 .field input::-webkit-date-and-time-value{text-align:left}
 .field input::placeholder,.field textarea::placeholder{color:var(--muted);opacity:.75}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--hairline);border-radius:14px;margin:0 0 12px}
-.seg.s3{grid-template-columns:repeat(3,1fr)}
 .segopt{appearance:none;border:none;background:none;color:var(--muted);border-radius:11px;min-height:40px;padding:8px 4px;text-align:center;cursor:pointer;font:600 .92rem Barlow,sans-serif;transition:background .15s,color .15s}
 .segopt[aria-pressed="true"]{background:var(--mat-soft);color:var(--mat)}
 
-/* Home: log a class, then progress */
+/* Journal: belt, log a class, then progress */
 .hsec{font:600 1.1rem/1.3 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
 .today{padding:16px}
 .today .eyebrow{margin:0 0 2px;color:var(--mat);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
-.today h2{font:800 2rem/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
-.today .why{margin:4px 0 14px}
-.today .why b{color:var(--ink);font-weight:600}
+.today h2{font:800 2rem/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 14px}
 .today .finish{margin:4px 0 0}
 .today .saved{margin:8px 0 0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
@@ -142,17 +139,42 @@ body.home #v-home,body.techniques #v-techniques,body.flows #v-flows{display:bloc
 .log button{flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:var(--radius-sm);padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer}
 .log button.armed{border-color:var(--rank);color:var(--rank)}
 
-/* Technique checklist */
-.tech{list-style:none;margin:0;padding:0}
-.tech li{padding:14px 0;border-top:1px solid var(--line)}
-.tech li:first-child{border-top:none;padding-top:6px}
-.tech h3{font:600 1.2rem/1.15 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
-.tech p{color:var(--muted);font-size:.88rem;margin:2px 0 10px}
-.tech .seg{margin:0}
-.tech .segopt{font-size:.84rem}
+/* Flashcards: the path so far is drawn with the game plan's own node styles. */
+.fc{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 14px 18px;margin-bottom:12px}
+.fc:not(.shown){cursor:pointer}
+.fc-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 4px;color:var(--mat);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.fc-tag{border:1px dashed var(--line);border-radius:999px;padding:1px 8px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
+.fc-q{font:800 1.7rem/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 14px}
+/* Tighter than the full chart so most cards fit on one screen. */
+.fc .node{font-size:.85rem;padding:7px 10px}
+.fc .n-key{padding:8px 18px}
+.fc .n-dec{padding:7px 10px 16px}
+.fc .step{padding-top:16px}
+.fc .step::before{height:8px}
+.fc .step::after{top:9px}
+.fc .via{padding-top:14px}
+.fc .via::before{height:10px}
+.fc .branches{padding-top:14px}
+.fc .branches::before{height:12px}
+.fc .b2::after{top:14px}
+.fc .checks p{margin:4px 0}
+/* Grade buttons float just above the tab bar so they're always under your thumb. */
+.fc-actions{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bar-h) + 10px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),608px);z-index:5}
+.fc-actions .finish,.fc-actions .again{margin:0;box-shadow:var(--shadow-float)}
+body.cards .wrap{padding-bottom:calc(var(--bar-h) + 80px + env(safe-area-inset-bottom,0px))}
+.n-q{background:none;border:2px dashed var(--muted);border-radius:8px;color:var(--muted);font-size:1.1rem;max-width:96px}
+.fc-text{margin:6px 0 0;padding:12px 14px;background:var(--mat-soft);border-radius:var(--radius-sm);font-size:1.02rem}
+.fc-text.fc-hidden{background:none;border:2px dashed var(--line);color:var(--muted);text-align:center;font-size:.92rem}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grade .finish{margin:0}
+.again{border:2px solid var(--rank);background:var(--surface);color:var(--rank);border-radius:14px;padding:14px;font:700 1.05rem Barlow,sans-serif;cursor:pointer}
+.again:active{transform:scale(.98)}
+.fc-left{text-align:center;color:var(--muted);font-size:.85rem;margin:10px 0 0}
+.fc-done .finish{margin:6px 0 0}
+.quiz{display:block;width:100%;margin:12px 0 0;border:1px solid var(--mat);background:var(--mat-soft);color:var(--mat);border-radius:14px;padding:14px;font:700 1rem Barlow,sans-serif;cursor:pointer}
 .goflow{display:block;margin:6px 0 0;background:none;border:none;padding:8px 0;min-height:40px;color:var(--mat);font:600 .92rem Barlow,sans-serif;cursor:pointer}
 
-/* Shared horizontal pill picker (techniques and game plan) */
+/* Shared horizontal pill picker (flashcards and game plan) */
 .picker{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
 .picker::-webkit-scrollbar{display:none}
 .pick{flex:none;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 .9rem Barlow,sans-serif;cursor:pointer}
@@ -226,7 +248,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
   <h1>BJJ Plan</h1>
   <p class="sub" id="sub"></p>
 
-  <section id="v-home" class="view" aria-label="Home">
+  <section id="v-cards" class="view" aria-label="Flashcards"></section>
+
+  <section id="v-journal" class="view" aria-label="Journal">
     <div class="belt" id="belt" role="img" aria-label="White belt, 1 stripe">
       <div class="stitch"></div>
       <div class="bar"><i class="stripe"></i><i class="stripe"></i><i class="stripe"></i><i class="stripe"></i></div>
@@ -243,7 +267,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
     <div class="today">
       <p class="eyebrow" id="eyebrow">Today</p>
       <h2>Log a class</h2>
-      <p class="why" id="focus"></p>
       <div class="seg" id="gi" role="group" aria-label="Class type">
         <button class="segopt" data-gi="1" aria-pressed="true">Gi</button>
         <button class="segopt" data-gi="0" aria-pressed="false">No-gi</button>
@@ -259,13 +282,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
     <section id="progress" aria-label="Progress"></section>
   </section>
 
-  <section id="v-techniques" class="view" aria-label="Techniques"></section>
   <section id="v-flows" class="view" aria-label="Game plan"></section>
 </main>
 
 <nav class="tabbar" role="tablist" aria-label="Sections">
-  <button class="tab" role="tab" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-3"/></svg><b>Home</b><span class="vh">Classes and belt</span></button>
-  <button class="tab" role="tab" data-view="techniques"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5 5.5 8l3-3M4 12.5 5.5 14l3-3M4 18.5 5.5 20l3-3"/><path d="M12 6.5h8M12 12.5h8M12 18.5h8"/></svg><b>Techniques</b><span class="vh">Your technique list</span></button>
+  <button class="tab" role="tab" data-view="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="13" height="12" rx="2"/><path d="M7 8V5.5A1.5 1.5 0 0 1 8.5 4h11A1.5 1.5 0 0 1 21 5.5v9a1.5 1.5 0 0 1-1.5 1.5H16"/></svg><b>Flashcards</b><span class="vh">Quiz yourself on your game plan</span></button>
+  <button class="tab" role="tab" data-view="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h11.5A1.5 1.5 0 0 1 19 5v15.5H7.5A1.5 1.5 0 0 1 6 19Z"/><path d="M9.5 8.5h6M9.5 12h6"/></svg><b>Journal</b><span class="vh">Classes and belt</span></button>
   <button class="tab" role="tab" data-view="flows"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M12 7v4M12 11l-6 6M12 11l6 6"/></svg><b>Game plan</b><span class="vh">Your flowcharts</span></button>
 </nav>
 
@@ -278,14 +300,14 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } c
 /* Anything typed by the user goes through innerHTML, so escape it. */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
 
-/* Three tabs. Anything else, including #workout, #day1, #day2 and #progress links
-   from the old kettlebell version, lands on Home. */
-const VIEWS = ["home", "techniques", "flows"];
-const fromHash = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : "home"; };
+/* Three tabs; Flashcards is the home page. Anything else, including a bare URL, #home and
+   links from older versions (#workout, #day1, #day2, #progress, #techniques), lands there. */
+const VIEWS = ["cards", "journal", "flows"];
+const fromHash = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : "cards"; };
 let view = fromHash();
 const SUBS = {
-  home: "Log every class, track your stripes, and see how often you’re getting on the mat.",
-  techniques: "A starter list of white-belt fundamentals. Mark each one as you go, and try to get your Drilling list into your rolls. Your coach’s version always wins.",
+  journal: "Log every class, track your stripes, and see how often you’re getting on the mat.",
+  cards: "Say the answer out loud, then flip. Cards you miss come back sooner.",
   flows: "Your flowcharts from the mat. Pick a position to review before class."
 };
 
@@ -363,7 +385,7 @@ $("promote").onclick = () => {
   const now = Date.now();
   state.rank = {belt:nx.belt, stripes:nx.stripes, since:dayStart(now)};
   (state.promos = state.promos || []).push({t:now, belt:nx.belt, stripes:nx.stripes});
-  save(); renderHome();
+  save(); renderJournal();
 };
 $("sminus").onclick = () => { state.rank.stripes = Math.max(0, state.rank.stripes - 1); save(); paintBelt(); };
 $("splus").onclick = () => { state.rank.stripes = Math.min(4, state.rank.stripes + 1); save(); paintBelt(); };
@@ -393,15 +415,6 @@ function weeklyChart(times){
 
 function renderLog(){
   $("eyebrow").textContent = "Today · " + new Date().toLocaleDateString(undefined, {weekday:"long"});
-  /* Today's focus rotates daily through whatever you've marked Drilling. */
-  const T = state.tech || {};
-  const drilling = TECH.flatMap(g => g.items.filter(it => T[it.id] === 2).map(it => ({...it, g:g.name})));
-  if (drilling.length){
-    const it = drilling[Math.floor(dayStart(Date.now()) / DAY_MS) % drilling.length];
-    $("focus").innerHTML = `Working on: <b>${it.name}</b> (${it.g}). ${it.cue}`;
-  } else {
-    $("focus").textContent = "Mark a technique as Drilling and it shows up here as your focus for class.";
-  }
   const gi = state.gi !== false;
   $("gi").querySelectorAll(".segopt").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.gi === "1") === gi)));
   const d = $("cdate");
@@ -416,7 +429,7 @@ $("logclass").onclick = () => {
   const gi = state.gi !== false;
   (state.classes = state.classes || []).push({id:Date.now(), t, gi, topic:$("ctopic").value.trim(), note:$("cnote").value.trim()});
   $("ctopic").value = ""; $("cnote").value = ""; $("cdate").value = "";
-  save(); renderHome();
+  save(); renderJournal();
   msg.textContent = `Logged a ${gi ? "gi" : "no-gi"} class on ${fmtDate(t)}. That’s ${plural(state.classes.length, "class", "es")} so far.`;
 };
 
@@ -451,10 +464,10 @@ function renderProgress(){
   });
 }
 
-function renderHome(){ paintBelt(); renderLog(); renderProgress(); }
+function renderJournal(){ paintBelt(); renderLog(); renderProgress(); }
 
-/* Technique checklist. Statuses are keyed by id, so names and cues can be reworded freely.
-   `flow` links a group to its chart in FLOWS. */
+/* Key details: one flashcard per technique, in the "Key details" deck. Card progress is keyed
+   by id, so names and cues can be reworded freely. `flow` links a group to its chart in FLOWS. */
 const TECH = [
   {id:"move", name:"Movement", items:[
     {id:"shrimp", name:"Shrimp (hip escape)", cue:"On your side, push off your foot and drive your hips back, away from them."},
@@ -505,8 +518,6 @@ const TECH = [
     {id:"knee-slice", name:"Knee slice pass", cue:"Top: crossface and underhook, slide your knee across their thigh to the mat, and drop your hip through."}
   ]}
 ];
-const STATUS = [null, {b:"Learned", l:"learned"}, {b:"Drilling", l:"drilling"}, {b:"Hitting", l:"hitting in rolls"}];
-
 /* Keep the selected pill in view without jumping the page when a picker re-renders. */
 function fixPicker(box, x){
   const p = box.querySelector(".picker"); if (!p) return;
@@ -514,38 +525,6 @@ function fixPicker(box, x){
   const s = p.querySelector('[aria-selected="true"]'); if (!s) return;
   const sx = s.offsetLeft - p.offsetLeft;
   if (sx < p.scrollLeft || sx + s.offsetWidth > p.scrollLeft + p.clientWidth) p.scrollLeft = sx - 16;
-}
-
-function renderTechniques(){
-  const box = $("v-techniques"), x = box.querySelector(".picker")?.scrollLeft || 0;
-  const T = state.tech || {}, all = TECH.flatMap(g => g.items);
-  const count = test => all.filter(it => test(T[it.id] || 0)).length;
-  const g = TECH.find(grp => grp.id === state.techPos) || TECH[0];
-  box.innerHTML = `
-    <div class="stats">
-      <div class="stat"><b>${count(s => s >= 1)}<small>/${all.length}</small></b><span>learned</span></div>
-      <div class="stat"><b>${count(s => s === 2)}</b><span>drilling</span></div>
-      <div class="stat"><b>${count(s => s === 3)}</b><span>hitting in rolls</span></div>
-    </div>
-    <div class="picker" role="tablist" aria-label="Positions">${TECH.map(p =>
-      `<button class="pick" role="tab" aria-selected="${p === g}" data-g="${p.id}">${p.name} <span class="pc">${p.items.filter(it => T[it.id]).length}/${p.items.length}</span></button>`).join("")}</div>
-    <div class="pcard"><h2>${g.name}</h2>
-      <ul class="tech">${g.items.map(it => `
-        <li><h3>${it.name}</h3><p>${it.cue}</p>
-          <div class="seg s3" role="group" aria-label="${it.name}">${[1, 2, 3].map(s =>
-            `<button class="segopt" data-id="${it.id}" data-s="${s}" aria-pressed="${T[it.id] === s}" aria-label="${STATUS[s].l}">${STATUS[s].b}</button>`).join("")}</div></li>`).join("")}</ul>
-      ${g.flow ? `<button class="goflow" data-flow="${g.flow}">See the game plan →</button>` : ""}
-    </div>`;
-  box.querySelectorAll(".pick").forEach(b => b.onclick = () => { state.techPos = b.dataset.g; save(); renderTechniques(); });
-  /* Tapping the active status clears it back to "not yet". */
-  box.querySelectorAll(".segopt").forEach(b => b.onclick = () => {
-    const t = state.tech = state.tech || {}, s = +b.dataset.s;
-    if (t[b.dataset.id] === s) delete t[b.dataset.id]; else t[b.dataset.id] = s;
-    save(); renderTechniques();
-  });
-  const go = box.querySelector(".goflow");
-  if (go) go.onclick = () => { state.flow = go.dataset.flow; save(); location.hash = "flows"; };
-  fixPicker(box, x);
 }
 
 /* Game plan data: [kind, text], kind = start | act | key | dec | result.
@@ -625,8 +604,10 @@ function renderFlows(){
         <div class="branches b${cur.branches.length}">${cur.branches.map((lane, bi) =>
           `<div class="lane">${lane.map(s => stepHTML(s, cur.id + "-" + bi)).join("")}</div>`).join("")}</div>
       </div>
-    </article>`;
+    </article>
+    <button class="quiz" id="quiz">Quiz me on this chart · ${plural(deckById(cur.id).cards.length, "card")}</button>`;
   box.querySelectorAll(".pick").forEach(b => b.onclick = () => { state.flow = b.dataset.f; save(); renderFlows(); });
+  $("quiz").onclick = () => openDeck(cur.id);
   box.querySelectorAll(".checks input").forEach(c => c.onchange = () => {
     state.checks = state.checks || {};
     const arr = state.checks[c.dataset.lane] || (state.checks[c.dataset.lane] = []);
@@ -637,12 +618,151 @@ function renderFlows(){
   fixPicker(box, x);
 }
 
+/* Flashcards, generated from FLOWS so the cards always match the charts. Each chart gives:
+   - one "options" card: from the start, what are your choices (these make the First moves deck)
+   - one card per step: given the path so far, what comes next
+   - one card per fork option: given the reaction, what's the move
+   - one card per IF checklist: what do you check before you commit
+   plus one Key details card per TECH item. A card's id hashes its content, so editing a
+   chart resets only the cards that changed. */
+const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+function buildCards(){
+  const out = [];
+  const add = (f, c) => out.push(Object.assign(c, {
+    deck:f.id, chart:f.id, starter:!!f.starter, head:`${f.title} · ${f.sub}`,
+    id:f.id + ":" + hashStr(JSON.stringify([c.path, c.prompt, c.ans]))
+  }));
+  FLOWS.forEach(f => {
+    const base = [["start", f.start], ...(f.via ? [["via", f.via]] : [])];
+    const firsts = f.branches.map(lane => lane[0]);
+    add(f, {first:true, path:base, prompt:firsts.length > 1 ? `What are your ${firsts.length} options?` : "What’s your first move?", ans:{opts:firsts}});
+    f.branches.forEach(lane => lane.forEach((s, i) => {
+      if (i === 0) return;
+      const path = [...base, ...lane.slice(0, i)];
+      if (path.some(p => !Array.isArray(p))) return;
+      if (s.fork) s.fork.forEach(o => add(f, {path:[...path, ["key", o.q, o.tone]], prompt:"What’s the move?", ans:{node:["key", o.to, o.tone]}}));
+      else if (s.check) add(f, {path, prompt:"What do you check before you commit?", ans:{check:s}});
+      else add(f, {path, prompt:s[0] === "result" ? "Where does this get you?" : s[0] === "dec" ? "What do you watch for?" : "What comes next?", ans:{node:s}});
+    }));
+  });
+  TECH.forEach(g => g.items.forEach(it => out.push({
+    id:"tech:" + it.id, deck:"tech", chart:g.flow || null, starter:true, head:`Key detail · ${g.name}`, prompt:it.name, ans:{text:it.cue}
+  })));
+  return out;
+}
+const CARDS = buildCards();
+const DECKS = [
+  {id:"all", name:"All", cards:CARDS},
+  {id:"first", name:"First moves", cards:CARDS.filter(c => c.first)},
+  ...FLOWS.map(f => ({id:f.id, name:f.pick, starter:!!f.starter, cards:CARDS.filter(c => c.deck === f.id)})),
+  {id:"tech", name:"Key details", starter:true, cards:CARDS.filter(c => c.deck === "tech")}
+];
+const deckById = id => DECKS.find(d => d.id === id) || DECKS[0];
+
+/* Spaced repetition (Leitner boxes). "Got it" moves a card up a box and pushes it out by
+   INTERVAL[box] days; "Again" drops it to box 0, due today, and requeues it this round.
+   New cards come in NEW_PER_ROUND at a time, in deck order, so your own charts come first. */
+const INTERVAL = [0, 1, 3, 7, 16, 30];
+const NEW_PER_ROUND = 10;
+const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const cardState = c => (state.cards || {})[c.id];
+const isDue = c => { const s = cardState(c); return !!s && s.d <= Date.now(); };
+const deckCounts = d => {
+  const due = d.cards.filter(isDue).length, fresh = d.cards.filter(c => !cardState(c)).length;
+  return {due, fresh, kept:d.cards.filter(c => (cardState(c)?.b || 0) >= 3).length, round:due + Math.min(fresh, NEW_PER_ROUND)};
+};
+/* The current round lives in memory only; `all` is a practice round that ignores due dates. */
+let round = null;
+function newRound(d, all){
+  const q = all ? d.cards.slice() : [...d.cards.filter(isDue), ...d.cards.filter(c => !cardState(c)).slice(0, NEW_PER_ROUND)];
+  return {deck:d.id, all, q:shuffle(q), total:q.length, shown:false};
+}
+/* Open a deck from elsewhere (a chart's quiz button). If nothing is due, practise the whole deck. */
+function openDeck(id){
+  const d = deckById(id);
+  state.deck = d.id; save();
+  round = newRound(d, false);
+  if (!round.q.length) round = newRound(d, true);
+  if (location.hash === "#cards"){ view = "cards"; render(); } else location.hash = "cards";
+}
+function grade(gotIt){
+  const c = round.q[0], S = state.cards = state.cards || {}, cur = S[c.id];
+  if (gotIt){
+    /* A practice round doesn't push cards further out, but it does schedule brand-new ones. */
+    if (!round.all || !cur){ const b = Math.min(5, (cur ? cur.b : 0) + 1); S[c.id] = {b, d:addDays(dayStart(Date.now()), INTERVAL[b])}; }
+    round.q.shift();
+  } else {
+    S[c.id] = {b:0, d:dayStart(Date.now())};
+    round.q.push(round.q.shift());
+  }
+  round.shown = false;
+  save(); renderCards();
+}
+
+const pathHTML = path => path.map(([k, t, tone]) => k === "via" ? `<div class="via">${t}</div>`
+  : `<div class="step${tone ? " t-" + tone : ""}">${nodeHTML(k, t)}</div>`).join("");
+function answerHTML(a, shown){
+  if (a.opts) return `<div class="branches b${a.opts.length}">${a.opts.map(s =>
+    `<div class="lane"><div class="step">${shown ? nodeHTML(s[0], s[1]) : nodeHTML("q", "?")}</div></div>`).join("")}</div>`;
+  if (!shown) return `<div class="step">${nodeHTML("q", "?")}</div>`;
+  if (a.node) return `<div class="step${a.node[2] ? " t-" + a.node[2] : ""}">${nodeHTML(a.node[0], a.node[1])}</div>`;
+  const s = a.check;
+  return `<div class="step"><div class="checks"><span class="if">If all of these are true</span>${s.check.map(c => `<p>✓ ${c}</p>`).join("")}</div></div>
+    <div class="step"><div class="outs">${nodeHTML("act", s.yes)}<small>Otherwise</small>${nodeHTML("result", s.no)}</div></div>`;
+}
+function cardHTML(c, shown){
+  const head = `<p class="fc-head">${c.head}${c.starter ? `<span class="fc-tag">Starter</span>` : ""}</p>`;
+  const link = shown && c.chart ? `<button class="goflow" data-flow="${c.chart}">See it in the game plan →</button>` : "";
+  if (c.ans.text) return `${head}<h2 class="fc-q">${c.prompt}</h2><p class="why">What’s the key detail?</p>
+    ${shown ? `<p class="fc-text">${c.ans.text}</p>` : `<p class="fc-text fc-hidden">Tap to see the key detail</p>`}${link}`;
+  return `${head}<h2 class="fc-q">${c.prompt}</h2><div class="flow">${pathHTML(c.path)}${answerHTML(c.ans, shown)}</div>${link}`;
+}
+
+function renderCards(){
+  const box = $("v-cards"), x = box.querySelector(".picker")?.scrollLeft || 0;
+  const d = deckById(state.deck);
+  if (!round || round.deck !== d.id) round = newRound(d, false);
+  const n = deckCounts(d);
+  let body;
+  if (round.q.length){
+    body = `<article class="fc${round.shown ? " shown" : ""}" id="fcard">${cardHTML(round.q[0], round.shown)}</article>
+      <div class="fc-actions">${round.shown
+        ? `<div class="grade"><button class="again" id="again">Again</button><button class="finish" id="got">Got it</button></div>`
+        : `<button class="finish" id="reveal">Show answer</button>`}</div>
+      <p class="fc-left">${plural(round.q.length, "card")} left in this round${round.all ? " · practice round" : ""}</p>`;
+  } else {
+    const next = d.cards.map(cardState).filter(s => s && s.d > Date.now()).sort((a, b) => a.d - b.d)[0];
+    body = `<div class="pcard fc-done"><h2>${round.total ? "Round done" : "Nothing due"}</h2>
+      <p class="why">${round.total ? `You went through ${plural(round.total, "card")}. ` : ""}${next ? `Next cards are due ${fmtDate(next.d)}.` : ""} Practising again before then still helps, especially right before class.</p>
+      <button class="finish" id="practice">Practise all ${plural(d.cards.length, "card")}</button></div>`;
+  }
+  box.innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${n.due}</b><span>due</span></div>
+      <div class="stat"><b>${n.fresh}</b><span>new</span></div>
+      <div class="stat"><b>${n.kept}<small>/${d.cards.length}</small></b><span>remembered</span></div>
+    </div>
+    <div class="picker" role="tablist" aria-label="Decks">${DECKS.map(k => { const r = deckCounts(k).round;
+      return `<button class="pick${k.starter ? " starter" : ""}" role="tab" aria-selected="${k === d}" data-d="${k.id}">${k.name}${r ? ` <span class="pc">${r}</span>` : ""}</button>`; }).join("")}</div>
+    ${body}`;
+  box.querySelectorAll(".pick").forEach(b => b.onclick = () => { state.deck = b.dataset.d; save(); round = null; renderCards(); });
+  const reveal = () => { if (!round.shown){ round.shown = true; renderCards(); } };
+  if ($("fcard")) $("fcard").onclick = reveal;
+  if ($("reveal")) $("reveal").onclick = reveal;
+  if ($("got")) $("got").onclick = () => grade(true);
+  if ($("again")) $("again").onclick = () => grade(false);
+  if ($("practice")) $("practice").onclick = () => { round = newRound(d, true); renderCards(); };
+  box.querySelectorAll(".goflow").forEach(b => b.onclick = e => { e.stopPropagation(); state.flow = b.dataset.flow; save(); location.hash = "flows"; });
+  fixPicker(box, x);
+}
+
 function render(){
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.view === view));
   VIEWS.forEach(v => document.body.classList.toggle(v, v === view));
   $("sub").textContent = SUBS[view];
-  if (view === "home") renderHome();
-  else if (view === "techniques") renderTechniques();
+  if (view === "cards") renderCards();
+  else if (view === "journal") renderJournal();
   else renderFlows();
 }
 

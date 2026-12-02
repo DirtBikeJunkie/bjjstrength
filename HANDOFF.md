@@ -2,13 +2,13 @@
 
 ## What this is
 
-A single-page, mobile-first web app (`index.html`) for a BJJ white belt (1 stripe). It logs classes, tracks belt and stripes, keeps a checklist of fundamentals, and holds the user's game-plan flowcharts. No framework, no build step, no backend. All data lives in the browser's `localStorage` on the user's phone. The owner explicitly does **not** want backups, export/import, or accounts.
+A single-page, mobile-first web app (`index.html`) for a BJJ white belt (1 stripe). It logs classes, tracks belt and stripes, holds the user's game-plan flowcharts, and turns those charts into spaced-repetition flashcards. The user's main problem is recall under pressure: they know the moves but can't pull them up mid-roll. The flashcards exist for that. No framework, no build step, no backend. All data lives in the browser's `localStorage` on the user's phone. The owner explicitly does **not** want backups, export/import, or accounts.
 
 It started as a kettlebell strength plan built in claude.ai. The workout section was removed in favour of training-focused features (see "History" below).
 
 ## Files
 
-- `index.html`: the entire app (HTML, CSS, and JS inline), about 650 lines. Named `index.html` so GitHub Pages serves it at the site root.
+- `index.html`: the entire app (HTML, CSS, and JS inline), about 800 lines. Named `index.html` so GitHub Pages serves it at the site root.
 - `manifest.webmanifest`, `sw.js`: PWA manifest and service worker. Bump `CACHE` in `sw.js` on every deploy that changes any shell file, or phones keep the old copy.
 - `fonts/`: self-hosted Barlow / Barlow Condensed woff2 (latin subset).
 - `icons/`: `icon.svg` source plus 192, 512 and Apple touch PNGs.
@@ -17,17 +17,32 @@ It started as a kettlebell strength plan built in claude.ai. The workout section
 
 ## Features
 
-1. **Home: belt and stripe tracker.** Shows the user's real rank (belt color plus stripes on the rank bar) and "N classes since your last stripe · date". "Edit belt" opens a panel with:
+Tabs, in bottom-bar order: **Flashcards** (the home page, where the app opens), **Journal**, **Game plan**.
+
+1. **Flashcards tab (home page).** Cards are generated from the game plan charts, so they always match them. Each card shows the path so far, drawn with the chart's own node colors, and a dashed **?** where the answer goes. Tapping the card or "Show answer" flips it; the user then grades it "Again" or "Got it". The action buttons float just above the tab bar so they're always in thumb reach.
+   - **Decks:**
+     - **All**.
+     - **First moves**: one "what are your options from here?" card per chart, for a quick pre-class review.
+     - **One deck per chart**: 5–7 cards each.
+     - **Key details**: a starter deck with one card per technique, 32 white-belt fundamentals with a one-line cue each.
+   - **Card kinds per chart:**
+     - Options from the start.
+     - "What comes next?" for every step. The prompt becomes "What do you watch for?" before a reaction node and "Where does this get you?" before a result.
+     - "What's the move?" for each fork option.
+     - "What do you check before you commit?" for an IF checklist.
+   - **Scheduling:** Leitner boxes. "Got it" moves a card up a box and pushes it out 1/3/7/16/30 days. "Again" drops it to box 0, due today, and requeues it within the round. A round is the due cards plus up to 10 new ones, shuffled. New cards are taken in deck order, so the user's own charts are learned first.
+   - **Practice rounds:** when nothing is due, "Practise all" runs a practice round. It does not push cards further out, but "Again" still reschedules.
+   - Revealed cards link to their chart ("See it in the game plan →"), and every chart has a "Quiz me on this chart" button.
+2. **Journal tab: belt and stripe tracker.** Shows the user's real rank (belt color plus stripes on the rank bar) and "N classes since your last stripe · date". "Edit belt" opens a panel with:
    - A two-tap promotion button ("Got my 2nd stripe", or "Promoted to blue belt" after 4 stripes). It logs the promotion with today's date and resets the count.
    - "Fix your rank": belt color and stripe controls for corrections. These do **not** log a promotion.
    - "Current rank since": a date input to set or backdate when the current rank was awarded.
-2. **Home: log a class.** Gi / No-gi toggle (remembered), date (defaults to today, future dates rejected), "What did you cover?", and "What worked, what to fix". Only the button tap is required. The card also shows "Working on: …", which rotates daily through techniques marked Drilling.
-3. **Home: progress.**
+3. **Journal tab: log a class.** Gi / No-gi toggle (remembered), date (defaults to today, future dates rejected), "What did you cover?", and "What worked, what to fix". Only the button tap is required.
+4. **Journal tab: progress.**
    - Stats: classes logged, this week, and since last stripe.
    - A 12-week classes-per-week bar chart.
    - The 15 most recent classes, with two-tap Remove.
    - A Promotions list, also with two-tap Remove. Removing a promotion does not change the current rank.
-4. **Techniques tab.** 32 white-belt fundamentals in 8 position groups, each with a one-line key detail. Every technique can be marked Learned, Drilling, or Hitting (in rolls); tapping the active status clears it. Stat tiles show the totals, and the position picker shows a per-group count. Groups with a matching chart have a "See the game plan →" link.
 5. **Game plan tab.** Flowcharts rendered vertically for mobile with the user's color coding:
    - teal = position/goal
    - blue = your move
@@ -38,14 +53,19 @@ It started as a kettlebell strength plan built in claude.ai. The workout section
 
 ## Architecture notes
 
-- **Routing**: hash-based, three tabs: `#home` (default), `#techniques` and `#flows`.
-  - `fromHash()` returns one of those, or `home` for anything else. That keeps old links from the kettlebell version (`#workout`, `#day1`, `#day2`, `#progress`) working.
-  - `render()` toggles a matching class on `<body>`. CSS shows the matching `.view` section (`#v-home`, `#v-techniques`, `#v-flows`).
+- **Routing**: hash-based, three tabs: `#cards` (the default and home page), `#journal` and `#flows`.
+  - `fromHash()` returns one of those, or `cards` for anything else. That covers a bare URL (the PWA's `start_url`), `#home`, and old links from earlier versions (`#workout`, `#day1`, `#day2`, `#progress`, `#techniques`).
+  - `render()` toggles a matching class on `<body>`. CSS shows the matching `.view` section (`#v-cards`, `#v-journal`, `#v-flows`).
   - Section ids deliberately don't match the hashes, so the browser never scroll-jumps to them. Tab changes scroll to the top.
 - **Data**:
   - `BELTS`: belt colors, and their order for promotions.
-  - `TECH`: technique groups, with stable `id`s and an optional `flow` link.
+  - `TECH`: technique groups for the Key details deck, with stable `id`s and an optional `flow` link.
   - `FLOWS`: flowchart data. Node kinds are `start`/`act`/`key`/`dec`/`result`, plus `fork` and `check` steps, and `starter: true` for non-user charts.
+  - **Flashcard generation:** `buildCards()` builds `CARDS` from `FLOWS` and `TECH` at load; `DECKS` groups them.
+    - Chart card ids are `<chartId>:<hash of path, prompt and answer>`, so editing a chart resets only the cards whose content changed.
+    - Key detail ids are `tech:<id>`.
+    - Forks and checks must be the last step in a lane (true of every chart today); the generator skips anything else.
+  - **Rounds:** the current round lives in memory only (`round`). Card scheduling is persisted.
 - **User text** (class topic and notes) goes through `esc()` before `innerHTML`. Keep it that way.
 - **Dates**: class dates and `rank.since` are stored as local midnight (what a date input means). "Classes since" counts classes strictly *after* the promotion day, since stripes are usually given at the end of class.
 - **Charts**: hand-written inline SVG (`weeklyChart`). No chart library.
@@ -67,8 +87,8 @@ One JSON object:
   "gi": true,
   "rank": { "belt": "white", "stripes": 1, "since": 1759449600000 },
   "promos": [ { "t": 1759480000000, "belt": "white", "stripes": 1 } ],
-  "tech": { "scissor": 2, "upa": 3 },
-  "techPos": "cg-b",
+  "cards": { "sc-subs:1x2k9a": { "b": 2, "d": 1765000000000 }, "tech:scissor": { "b": 0, "d": 1764547200000 } },
+  "deck": "first",
   "flow": "sc-def",
   "checks": { "sc-def-1": [0, 1] }
 }
@@ -82,9 +102,11 @@ One JSON object:
 - `gi`: the last Gi / No-gi choice.
 - `rank.since`: optional, local midnight of the day the current rank was awarded.
 - `promos[]`: `t` is the save time; `belt` and `stripes` are the rank reached.
-- `tech`: technique `id` → 1 Learned, 2 Drilling, 3 Hitting. A missing key means not yet. Statuses are keyed by `id`, so technique names and cues can be reworded freely. Changing an `id` drops its status.
-- `techPos`, `flow`: the selected group and chart. `checks`: the IF-checklist state per chart lane.
-- **Legacy keys** from the kettlebell version (`day1-N`, `day2-N`, `day`, `history`, `progEx`) are left in place on phones that have them. Nothing reads them any more, and nothing deletes them.
+- `cards`: card id → schedule. `b` is the Leitner box (0–5); `d` is the due date as local midnight. A missing key means the card is new.
+- `deck`, `flow`: the selected flashcard deck and chart. `checks`: the IF-checklist state per chart lane.
+- **Legacy keys** are left in place on phones that have them. Nothing reads them any more, and nothing deletes them.
+  - From the kettlebell version: `day1-N`, `day2-N`, `day`, `history`, `progEx`.
+  - From the short-lived technique checklist: `tech`, `techPos`.
 
 All reads and writes are wrapped in try/catch; the app works (without saving) if storage is unavailable.
 
@@ -103,11 +125,12 @@ All reads and writes are wrapped in try/catch; the app works (without saving) if
 ## History
 
 - The app began as a kettlebell strength plan: two single-bell days a week, animated stick figures, a rest timer, and workout progress charts. That whole section was removed in favour of the class journal, stripe tracker, technique checklist, and starter flowcharts.
+- The technique checklist (Learned / Drilling / Hitting) was replaced by flashcards soon after. The user's real problem was recalling moves mid-roll, not tracking them. Its cues live on as the Key details deck.
 - Old workout history is still in `localStorage` under `history`. If the user ever wants it back, it can be read from there.
 
 ## Suggested next steps
 
 Done: PWA (manifest, service worker, self-hosted fonts), `navigator.storage.persist()`, and hosting on GitHub Pages.
 
-1. Optional: let the user edit the technique list and game plan charts from inside the app.
+1. Optional: let the user edit the game plan charts from inside the app. The flashcards would follow automatically.
 2. Optional: a weekly class goal (the chart has no goal line yet; ask the user for their target rather than guessing).
