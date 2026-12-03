@@ -19,7 +19,12 @@ It started as a kettlebell strength plan built in claude.ai. The workout section
 
 Tabs, in bottom-bar order: **Flashcards** (the home page, where the app opens), **Journal**, **Game plan**.
 
-1. **Flashcards tab (home page).** Cards are generated from the game plan charts, so they always match them. Each card shows the path so far, drawn with the chart's own node colors, and a dashed **?** where the answer goes. Tapping the card or "Show answer" flips it; the user then grades it "Again" or "Got it". The action buttons float just above the tab bar so they're always in thumb reach.
+1. **Flashcards tab (home page).** Cards are generated from the game plan charts, so they always match them.
+   - **Look:** each card is a paper index card on a small stack: cream paper, a red rule under the header, and blue ruled lines. Dark mode uses a dark-paper version.
+   - **Front ("Question"):** the path so far, drawn with the chart's own node colors, and a dashed **?** where the answer goes.
+   - **Back ("Answer"):** the same path faded, with the answer at full strength.
+   - **Turning over:** tapping the card or "See the answer" turns it over in 3D. The user then grades it "✗ I was wrong" or "✓ I was right". The action buttons float just above the tab bar so they're always in thumb reach.
+   - **Wording:** all flashcard text is plain English for ESL readers: no idioms, phrasal verbs or contractions. Keep it that way. The user's own chart wording is shown as written.
    - **Decks:**
      - **All**.
      - **First moves**: one "what are your options from here?" card per chart, for a quick pre-class review.
@@ -27,12 +32,12 @@ Tabs, in bottom-bar order: **Flashcards** (the home page, where the app opens), 
      - **Key details**: a starter deck with one card per technique, 32 white-belt fundamentals with a one-line cue each.
    - **Card kinds per chart:**
      - Options from the start.
-     - "What comes next?" for every step. The prompt becomes "What do you watch for?" before a reaction node and "Where does this get you?" before a result.
-     - "What's the move?" for each fork option.
-     - "What do you check before you commit?" for an IF checklist.
-   - **Scheduling:** Leitner boxes. "Got it" moves a card up a box and pushes it out 1/3/7/16/30 days. "Again" drops it to box 0, due today, and requeues it within the round. A round is the due cards plus up to 10 new ones, shuffled. New cards are taken in deck order, so the user's own charts are learned first.
-   - **Practice rounds:** when nothing is due, "Practise all" runs a practice round. It does not push cards further out, but "Again" still reschedules.
-   - Revealed cards link to their chart ("See it in the game plan →"), and every chart has a "Quiz me on this chart" button.
+     - "What is the next step?" for every step. The prompt becomes "What do you look for?" before a reaction node and "What is the result?" before a result.
+     - "What do you do?" for each fork option.
+     - "What do you check first?" for an IF checklist.
+   - **Scheduling:** Leitner boxes. "I was right" moves a card up a box and pushes it out 1/3/7/16/30 days. "I was wrong" drops it to box 0, due today, and requeues it within the round. A round is the due cards plus up to 10 new ones, shuffled. New cards are taken in deck order, so the user's own charts are learned first.
+   - **Practice rounds:** when nothing is due, "Study all N cards" runs a practice round. It does not push cards further out, but "I was wrong" still reschedules.
+   - The back of each card links to its chart ("Open this chart →"), and every chart has a "Study this chart with flashcards" button.
 2. **Journal tab: belt and stripe tracker.** Shows the user's real rank (belt color plus stripes on the rank bar) and "N classes since your last stripe · date". "Edit belt" opens a panel with:
    - A two-tap promotion button ("Got my 2nd stripe", or "Promoted to blue belt" after 4 stripes). It logs the promotion with today's date and resets the count.
    - "Fix your rank": belt color and stripe controls for corrections. These do **not** log a promotion.
@@ -62,10 +67,15 @@ Tabs, in bottom-bar order: **Flashcards** (the home page, where the app opens), 
   - `TECH`: technique groups for the Key details deck, with stable `id`s and an optional `flow` link.
   - `FLOWS`: flowchart data. Node kinds are `start`/`act`/`key`/`dec`/`result`, plus `fork` and `check` steps, and `starter: true` for non-user charts.
   - **Flashcard generation:** `buildCards()` builds `CARDS` from `FLOWS` and `TECH` at load; `DECKS` groups them.
-    - Chart card ids are `<chartId>:<hash of path, prompt and answer>`, so editing a chart resets only the cards whose content changed.
+    - Chart card ids are `<chartId>:<hash of path, ASK key and answer>`, so editing a chart resets only the cards whose content changed.
+    - Each `ASK` entry has a `key`, which is the original question text and part of the id, so **never change it**. It also has a `q`, the text shown on the card, which can be reworded freely. That split is how the questions were reworded for ESL without resetting anyone's progress.
     - Key detail ids are `tech:<id>`.
     - Forks and checks must be the last step in a lane (true of every chart today); the generator skips anything else.
   - **Rounds:** the current round lives in memory only (`round`). Card scheduling is persisted.
+  - **Card turn-over:** front and back share one grid cell (so the card keeps one height), and `.fc-inner` rotates 180°.
+    - The turn is done in place by `flip()`, not by re-rendering, so the animation runs.
+    - Some WebKit renderers ignore `backface-visibility` and show the back mirrored; headless WebKit does, which is how this was caught. So the faces also swap `visibility` at the halfway point. The `.25s` delay must stay half the `.5s` symmetric ease-in-out turn.
+    - Don't put `opacity` on the card or its ancestors during the turn: it flattens the 3D.
 - **User text** (class topic and notes) goes through `esc()` before `innerHTML`. Keep it that way.
 - **Dates**: class dates and `rank.since` are stored as local midnight (what a date input means). "Classes since" counts classes strictly *after* the promotion day, since stripes are usually given at the end of class.
 - **Charts**: hand-written inline SVG (`weeklyChart`). No chart library.

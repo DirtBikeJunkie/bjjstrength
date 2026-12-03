@@ -34,6 +34,9 @@
   --shadow-float:0 8px 24px rgba(20,24,29,.16);
   --bar-h:64px;
   --glass:rgba(255,255,255,.86);
+  /* Flashcard paper: cream index card, red header rule, blue ruled lines. */
+  --paper:#FFFDF6; --paper-edge:#E9E3D3; --rule:#D3E1F0; --rule-red:#EC9EA5;
+  --ok:#23845A; --ok-ink:#FFFFFF;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
@@ -43,6 +46,8 @@
     --belt:#05070A; --tape:#F3F3F3; --done:#6FA3D6; --done-ink:#0E1620;
     --hairline:rgba(255,255,255,.07); --shadow:none; --shadow-float:0 8px 24px rgba(0,0,0,.5);
     --glass:rgba(31,38,46,.86);
+    --paper:#262D35; --paper-edge:rgba(255,255,255,.09); --rule:rgba(111,163,214,.16); --rule-red:rgba(224,72,94,.55);
+    --ok:#56B888; --ok-ink:#0B1A12;
     color-scheme:dark;
   }
 }
@@ -52,6 +57,8 @@
   --belt:#05070A; --tape:#F3F3F3; --done:#6FA3D6; --done-ink:#0E1620;
   --hairline:rgba(255,255,255,.07); --shadow:none; --shadow-float:0 8px 24px rgba(0,0,0,.5);
   --glass:rgba(31,38,46,.86);
+  --paper:#262D35; --paper-edge:rgba(255,255,255,.09); --rule:rgba(111,163,214,.16); --rule-red:rgba(224,72,94,.55);
+  --ok:#56B888; --ok-ink:#0B1A12;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -139,12 +146,46 @@ body.cards #v-cards,body.journal #v-journal,body.flows #v-flows{display:block}
 .log button{flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:var(--radius-sm);padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer}
 .log button.armed{border-color:var(--rank);color:var(--rank)}
 
-/* Flashcards: the path so far is drawn with the game plan's own node styles. */
-.fc{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 14px 18px;margin-bottom:12px}
-.fc:not(.shown){cursor:pointer}
-.fc-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 4px;color:var(--mat);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
-.fc-tag{border:1px dashed var(--line);border-radius:999px;padding:1px 8px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
-.fc-q{font:800 1.7rem/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 14px}
+/* Flashcards: paper index cards on a small stack. Front and back share one grid cell, so the
+   card keeps a single height and turns over in 3D. The path inside uses the game plan's own
+   node styles. */
+.stack{position:relative;z-index:0;margin:2px 0 14px}
+.stack.many::before,.stack.many::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:14px;background:var(--paper);border:1px solid var(--paper-edge);box-shadow:0 2px 6px rgba(20,24,29,.08)}
+.stack.many::before{transform:translate(5px,7px) rotate(1.6deg)}
+.stack.many::after{transform:translate(-4px,11px) rotate(-1.3deg)}
+.fc{-webkit-perspective:1600px;perspective:1600px;cursor:pointer}
+.fc.flipped{cursor:default}
+/* Transform only: opacity would flatten the 3D context in WebKit and show the back mirrored. */
+.fc.deal{animation:deal .32s ease-out}
+@keyframes deal{from{transform:translateY(18px) rotate(-1.5deg)}}
+.fc-inner{display:grid;grid-template-columns:minmax(0,1fr);-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transform:rotateY(0deg);transition:transform .5s ease-in-out}
+.fc.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-front{transform:rotateY(0deg)}
+/* Don't rely on backface-visibility alone (some WebKit renderers ignore it and show the back
+   mirrored): swap which face is visible at the halfway point, when the card is edge-on. The
+   ease-in-out turn is symmetric, so half the time (.25s) is exactly 90 degrees. */
+.fc-front,.fc-back{transition:visibility 0s .25s}
+.fc-back,.fc.flipped .fc-front{visibility:hidden}
+.fc.flipped .fc-back{visibility:visible}
+.fc-face{grid-area:1/1;min-width:0;display:flex;flex-direction:column;min-height:340px;padding:12px 16px 16px;border-radius:14px;border:1px solid var(--paper-edge);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  background-color:var(--paper);
+  background-image:linear-gradient(transparent 50px,var(--rule-red) 50px,var(--rule-red) 52px,transparent 52px),repeating-linear-gradient(transparent 0 27px,var(--rule) 27px 28px);
+  background-size:100% 100%,100% calc(100% - 52px);background-position:0 0,0 52px;background-repeat:no-repeat;
+  box-shadow:0 1px 1px rgba(20,24,29,.06),0 10px 26px rgba(20,24,29,.12)}
+.fc-back{transform:rotateY(180deg)}
+/* Header sits above the red rule, like writing on the top line of an index card. */
+.fc-head{display:flex;align-items:center;gap:8px;height:28px;margin:0 0 20px;white-space:nowrap;color:var(--mat);font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em}
+.fc-deck{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fc-tag{flex:none;border:1px dashed var(--line);border-radius:999px;padding:1px 8px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
+.fc-side{flex:none;margin-left:auto;border:1.5px solid var(--muted);border-radius:6px;padding:1px 7px;color:var(--muted);font-weight:700;font-size:.7rem}
+.fc-side.a{border-color:var(--ok);background:var(--ok);color:var(--ok-ink)}
+.fc-q{font:800 1.75rem/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 12px;color:var(--ink)}
+.fc .why{margin:-6px 0 10px}
+.fc-hint{margin:auto 0 0;padding-top:16px;text-align:center;color:var(--muted);font-size:.85rem}
+.fc .goflow{margin:auto 0 0;padding-top:14px}
+/* On the back, fade the path so the answer stands out. */
+.fc-back .flow > :not(.ans){opacity:.45}
 /* Tighter than the full chart so most cards fit on one screen. */
 .fc .node{font-size:.85rem;padding:7px 10px}
 .fc .n-key{padding:8px 18px}
@@ -160,15 +201,18 @@ body.cards #v-cards,body.journal #v-journal,body.flows #v-flows{display:block}
 .fc .checks p{margin:4px 0}
 /* Grade buttons float just above the tab bar so they're always under your thumb. */
 .fc-actions{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bar-h) + 10px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),608px);z-index:5}
-.fc-actions .finish,.fc-actions .again{margin:0;box-shadow:var(--shadow-float)}
+.fc-actions .finish{margin:0;box-shadow:var(--shadow-float)}
 body.cards .wrap{padding-bottom:calc(var(--bar-h) + 80px + env(safe-area-inset-bottom,0px))}
 .n-q{background:none;border:2px dashed var(--muted);border-radius:8px;color:var(--muted);font-size:1.1rem;max-width:96px}
-.fc-text{margin:6px 0 0;padding:12px 14px;background:var(--mat-soft);border-radius:var(--radius-sm);font-size:1.02rem}
-.fc-text.fc-hidden{background:none;border:2px dashed var(--line);color:var(--muted);text-align:center;font-size:.92rem}
+/* Key detail text sits on the ruled lines like handwriting. */
+.fc-text{margin:0;font-size:1.1rem;line-height:28px;color:var(--ink)}
+.fc-text.fc-hidden{border:2px dashed var(--muted);border-radius:8px;color:var(--muted);text-align:center;font-weight:600;line-height:1.5;padding:10px}
 .grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grade .finish{margin:0}
-.again{border:2px solid var(--rank);background:var(--surface);color:var(--rank);border-radius:14px;padding:14px;font:700 1.05rem Barlow,sans-serif;cursor:pointer}
-.again:active{transform:scale(.98)}
+.grade button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;padding:14px 8px;font:700 1.05rem Barlow,sans-serif;cursor:pointer;box-shadow:var(--shadow-float);transition:transform .12s}
+.grade button:active{transform:scale(.97)}
+.grade svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.wrong{border:2px solid var(--rank);background:var(--surface);color:var(--rank)}
+.right{border:2px solid var(--ok);background:var(--ok);color:var(--ok-ink)}
 .fc-left{text-align:center;color:var(--muted);font-size:.85rem;margin:10px 0 0}
 .fc-done .finish{margin:6px 0 0}
 .quiz{display:block;width:100%;margin:12px 0 0;border:1px solid var(--mat);background:var(--mat-soft);color:var(--mat);border-radius:14px;padding:14px;font:700 1rem Barlow,sans-serif;cursor:pointer}
@@ -240,7 +284,7 @@ body.cards .wrap{padding-bottom:calc(var(--bar-h) + 80px + env(safe-area-inset-b
 .tab:active{color:var(--mat)}
 
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--rank);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.belt .stripe,.finish,.segopt,.tab,.tab::before,.outs .node{transition:none}}
+@media (prefers-reduced-motion:reduce){.belt .stripe,.finish,.segopt,.tab,.tab::before,.outs .node,.fc-inner,.fc-front,.fc-back,.grade button{transition:none}.fc.deal{animation:none}}
 </style>
 </head>
 <body>
@@ -307,7 +351,7 @@ const fromHash = () => { const h = location.hash.slice(1); return VIEWS.includes
 let view = fromHash();
 const SUBS = {
   journal: "Log every class, track your stripes, and see how often you’re getting on the mat.",
-  cards: "Say the answer out loud, then flip. Cards you miss come back sooner.",
+  cards: "Say your answer out loud, then check it. Cards you get wrong come back sooner.",
   flows: "Your flowcharts from the mat. Pick a position to review before class."
 };
 
@@ -605,7 +649,7 @@ function renderFlows(){
           `<div class="lane">${lane.map(s => stepHTML(s, cur.id + "-" + bi)).join("")}</div>`).join("")}</div>
       </div>
     </article>
-    <button class="quiz" id="quiz">Quiz me on this chart · ${plural(deckById(cur.id).cards.length, "card")}</button>`;
+    <button class="quiz" id="quiz">Study this chart with flashcards · ${plural(deckById(cur.id).cards.length, "card")}</button>`;
   box.querySelectorAll(".pick").forEach(b => b.onclick = () => { state.flow = b.dataset.f; save(); renderFlows(); });
   $("quiz").onclick = () => openDeck(cur.id);
   box.querySelectorAll(".checks input").forEach(c => c.onchange = () => {
@@ -626,23 +670,34 @@ function renderFlows(){
    plus one Key details card per TECH item. A card's id hashes its content, so editing a
    chart resets only the cards that changed. */
 const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+/* Card questions. `key` goes into the card id (it is the original question text), so never
+   change it or saved progress resets. `q` is what the card shows: plain English for ESL
+   readers, no idioms or contractions. Reword `q` freely. */
+const ASK = {
+  next:{key:"What comes next?", q:"What is the next step?"},
+  dec:{key:"What do you watch for?", q:"What do you look for?"},
+  result:{key:"Where does this get you?", q:"What is the result?"},
+  fork:{key:"What’s the move?", q:"What do you do?"},
+  check:{key:"What do you check before you commit?", q:"What do you check first?"},
+  first:{key:"What’s your first move?", q:"What is your first move?"}
+};
 function buildCards(){
   const out = [];
-  const add = (f, c) => out.push(Object.assign(c, {
-    deck:f.id, chart:f.id, starter:!!f.starter, head:`${f.title} · ${f.sub}`,
-    id:f.id + ":" + hashStr(JSON.stringify([c.path, c.prompt, c.ans]))
+  const add = (f, c, ask) => out.push(Object.assign(c, {
+    deck:f.id, chart:f.id, starter:!!f.starter, head:`${f.title} · ${f.sub}`, prompt:ask.q,
+    id:f.id + ":" + hashStr(JSON.stringify([c.path, ask.key, c.ans]))
   }));
   FLOWS.forEach(f => {
     const base = [["start", f.start], ...(f.via ? [["via", f.via]] : [])];
-    const firsts = f.branches.map(lane => lane[0]);
-    add(f, {first:true, path:base, prompt:firsts.length > 1 ? `What are your ${firsts.length} options?` : "What’s your first move?", ans:{opts:firsts}});
+    const firsts = f.branches.map(lane => lane[0]), n = firsts.length;
+    add(f, {first:true, path:base, ans:{opts:firsts}}, n > 1 ? {key:`What are your ${n} options?`, q:`What are your ${n} options?`} : ASK.first);
     f.branches.forEach(lane => lane.forEach((s, i) => {
       if (i === 0) return;
       const path = [...base, ...lane.slice(0, i)];
       if (path.some(p => !Array.isArray(p))) return;
-      if (s.fork) s.fork.forEach(o => add(f, {path:[...path, ["key", o.q, o.tone]], prompt:"What’s the move?", ans:{node:["key", o.to, o.tone]}}));
-      else if (s.check) add(f, {path, prompt:"What do you check before you commit?", ans:{check:s}});
-      else add(f, {path, prompt:s[0] === "result" ? "Where does this get you?" : s[0] === "dec" ? "What do you watch for?" : "What comes next?", ans:{node:s}});
+      if (s.fork) s.fork.forEach(o => add(f, {path:[...path, ["key", o.q, o.tone]], ans:{node:["key", o.to, o.tone]}}, ASK.fork));
+      else if (s.check) add(f, {path, ans:{check:s}}, ASK.check);
+      else add(f, {path, ans:{node:s}}, s[0] === "result" ? ASK.result : s[0] === "dec" ? ASK.dec : ASK.next);
     }));
   });
   TECH.forEach(g => g.items.forEach(it => out.push({
@@ -659,8 +714,8 @@ const DECKS = [
 ];
 const deckById = id => DECKS.find(d => d.id === id) || DECKS[0];
 
-/* Spaced repetition (Leitner boxes). "Got it" moves a card up a box and pushes it out by
-   INTERVAL[box] days; "Again" drops it to box 0, due today, and requeues it this round.
+/* Spaced repetition (Leitner boxes). "I was right" moves a card up a box and pushes it out by
+   INTERVAL[box] days; "I was wrong" drops it to box 0, due today, and requeues it this round.
    New cards come in NEW_PER_ROUND at a time, in deck order, so your own charts come first. */
 const INTERVAL = [0, 1, 3, 7, 16, 30];
 const NEW_PER_ROUND = 10;
@@ -702,22 +757,32 @@ function grade(gotIt){
 
 const pathHTML = path => path.map(([k, t, tone]) => k === "via" ? `<div class="via">${t}</div>`
   : `<div class="step${tone ? " t-" + tone : ""}">${nodeHTML(k, t)}</div>`).join("");
-function answerHTML(a, shown){
-  if (a.opts) return `<div class="branches b${a.opts.length}">${a.opts.map(s =>
-    `<div class="lane"><div class="step">${shown ? nodeHTML(s[0], s[1]) : nodeHTML("q", "?")}</div></div>`).join("")}</div>`;
-  if (!shown) return `<div class="step">${nodeHTML("q", "?")}</div>`;
-  if (a.node) return `<div class="step${a.node[2] ? " t-" + a.node[2] : ""}">${nodeHTML(a.node[0], a.node[1])}</div>`;
+/* `.ans` marks the answer so the back of the card can fade the path and make the answer stand out. */
+function answerHTML(a, back){
+  if (a.opts) return `<div class="branches b${a.opts.length} ans">${a.opts.map(s =>
+    `<div class="lane"><div class="step">${back ? nodeHTML(s[0], s[1]) : nodeHTML("q", "?")}</div></div>`).join("")}</div>`;
+  if (!back) return `<div class="step ans">${nodeHTML("q", "?")}</div>`;
+  if (a.node) return `<div class="step ans${a.node[2] ? " t-" + a.node[2] : ""}">${nodeHTML(a.node[0], a.node[1])}</div>`;
   const s = a.check;
-  return `<div class="step"><div class="checks"><span class="if">If all of these are true</span>${s.check.map(c => `<p>✓ ${c}</p>`).join("")}</div></div>
-    <div class="step"><div class="outs">${nodeHTML("act", s.yes)}<small>Otherwise</small>${nodeHTML("result", s.no)}</div></div>`;
+  return `<div class="step ans"><div class="checks"><span class="if">If all of these are true</span>${s.check.map(c => `<p>✓ ${c}</p>`).join("")}</div></div>
+    <div class="step ans"><div class="outs">${nodeHTML("act", s.yes)}<small>If not</small>${nodeHTML("result", s.no)}</div></div>`;
 }
-function cardHTML(c, shown){
-  const head = `<p class="fc-head">${c.head}${c.starter ? `<span class="fc-tag">Starter</span>` : ""}</p>`;
-  const link = shown && c.chart ? `<button class="goflow" data-flow="${c.chart}">See it in the game plan →</button>` : "";
-  if (c.ans.text) return `${head}<h2 class="fc-q">${c.prompt}</h2><p class="why">What’s the key detail?</p>
-    ${shown ? `<p class="fc-text">${c.ans.text}</p>` : `<p class="fc-text fc-hidden">Tap to see the key detail</p>`}${link}`;
-  return `${head}<h2 class="fc-q">${c.prompt}</h2><div class="flow">${pathHTML(c.path)}${answerHTML(c.ans, shown)}</div>${link}`;
+/* One side of a card. The front has a ? where the answer goes; the back shows it. */
+function faceHTML(c, back){
+  const head = `<p class="fc-head"><span class="fc-deck">${c.head}</span>${c.starter ? `<span class="fc-tag">Starter</span>` : ""}<span class="fc-side${back ? " a" : ""}">${back ? "Answer" : "Question"}</span></p>`;
+  const foot = back
+    ? (c.chart ? `<button class="goflow" data-flow="${c.chart}">Open this chart →</button>` : "")
+    : `<p class="fc-hint">Tap the card to see the answer</p>`;
+  if (c.ans.text) return `${head}<h2 class="fc-q">${c.prompt}</h2><p class="why">What is the most important detail?</p>
+    ${back ? `<p class="fc-text">${c.ans.text}</p>` : `<p class="fc-text fc-hidden">?</p>`}${foot}`;
+  return `${head}<h2 class="fc-q">${c.prompt}</h2><div class="flow">${pathHTML(c.path)}${answerHTML(c.ans, back)}</div>${foot}`;
 }
+const ICON = {
+  right:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>`,
+  wrong:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`
+};
+const SEE_BTN = `<button class="finish" id="reveal">See the answer</button>`;
+const GRADE_BTNS = `<div class="grade"><button class="wrong" id="wrong">${ICON.wrong}I was wrong</button><button class="right" id="right">${ICON.right}I was right</button></div>`;
 
 function renderCards(){
   const box = $("v-cards"), x = box.querySelector(".picker")?.scrollLeft || 0;
@@ -726,32 +791,48 @@ function renderCards(){
   const n = deckCounts(d);
   let body;
   if (round.q.length){
-    body = `<article class="fc${round.shown ? " shown" : ""}" id="fcard">${cardHTML(round.q[0], round.shown)}</article>
-      <div class="fc-actions">${round.shown
-        ? `<div class="grade"><button class="again" id="again">Again</button><button class="finish" id="got">Got it</button></div>`
-        : `<button class="finish" id="reveal">Show answer</button>`}</div>
-      <p class="fc-left">${plural(round.q.length, "card")} left in this round${round.all ? " · practice round" : ""}</p>`;
+    const c = round.q[0], shown = round.shown;
+    body = `<div class="stack${round.q.length > 1 ? " many" : ""}">
+        <article class="fc${shown ? " flipped" : " deal"}" id="fcard">
+          <div class="fc-inner">
+            <div class="fc-face fc-front" id="ffront"${shown ? ' aria-hidden="true"' : ""}>${faceHTML(c, false)}</div>
+            <div class="fc-face fc-back" id="fback"${shown ? "" : ' aria-hidden="true"'}>${faceHTML(c, true)}</div>
+          </div>
+        </article>
+      </div>
+      <p class="fc-left">${plural(round.q.length, "card")} left${round.all ? " · extra practice" : ""}</p>
+      <div class="fc-actions" id="factions">${shown ? GRADE_BTNS : SEE_BTN}</div>`;
   } else {
     const next = d.cards.map(cardState).filter(s => s && s.d > Date.now()).sort((a, b) => a.d - b.d)[0];
-    body = `<div class="pcard fc-done"><h2>${round.total ? "Round done" : "Nothing due"}</h2>
-      <p class="why">${round.total ? `You went through ${plural(round.total, "card")}. ` : ""}${next ? `Next cards are due ${fmtDate(next.d)}.` : ""} Practising again before then still helps, especially right before class.</p>
-      <button class="finish" id="practice">Practise all ${plural(d.cards.length, "card")}</button></div>`;
+    body = `<div class="pcard fc-done"><h2>${round.total ? "You finished!" : "No cards to study now"}</h2>
+      <p class="why">${round.total ? `You studied ${plural(round.total, "card")}. ` : ""}${next ? `More cards on ${fmtDate(next.d)}.` : ""} You can study again at any time. It helps most right before class.</p>
+      <button class="finish" id="practice">Study all ${plural(d.cards.length, "card")}</button></div>`;
   }
   box.innerHTML = `
     <div class="stats">
-      <div class="stat"><b>${n.due}</b><span>due</span></div>
+      <div class="stat"><b>${n.due}</b><span>to review</span></div>
       <div class="stat"><b>${n.fresh}</b><span>new</span></div>
-      <div class="stat"><b>${n.kept}<small>/${d.cards.length}</small></b><span>remembered</span></div>
+      <div class="stat"><b>${n.kept}<small>/${d.cards.length}</small></b><span>learned</span></div>
     </div>
     <div class="picker" role="tablist" aria-label="Decks">${DECKS.map(k => { const r = deckCounts(k).round;
       return `<button class="pick${k.starter ? " starter" : ""}" role="tab" aria-selected="${k === d}" data-d="${k.id}">${k.name}${r ? ` <span class="pc">${r}</span>` : ""}</button>`; }).join("")}</div>
     ${body}`;
   box.querySelectorAll(".pick").forEach(b => b.onclick = () => { state.deck = b.dataset.d; save(); round = null; renderCards(); });
-  const reveal = () => { if (!round.shown){ round.shown = true; renderCards(); } };
-  if ($("fcard")) $("fcard").onclick = reveal;
-  if ($("reveal")) $("reveal").onclick = reveal;
-  if ($("got")) $("got").onclick = () => grade(true);
-  if ($("again")) $("again").onclick = () => grade(false);
+  const wireGrade = () => { $("right").onclick = () => grade(true); $("wrong").onclick = () => grade(false); };
+  /* Turn the card over in place (no re-render) so the 3D flip can animate. */
+  const flip = () => {
+    if (round.shown) return;
+    round.shown = true;
+    $("fcard").classList.remove("deal");
+    $("fcard").classList.add("flipped");
+    $("ffront").setAttribute("aria-hidden", "true");
+    $("fback").removeAttribute("aria-hidden");
+    $("factions").innerHTML = GRADE_BTNS;
+    wireGrade();
+  };
+  if ($("fcard")) $("fcard").onclick = flip;
+  if ($("reveal")) $("reveal").onclick = flip;
+  if ($("right")) wireGrade();
   if ($("practice")) $("practice").onclick = () => { round = newRound(d, true); renderCards(); };
   box.querySelectorAll(".goflow").forEach(b => b.onclick = e => { e.stopPropagation(); state.flow = b.dataset.flow; save(); location.hash = "flows"; });
   fixPicker(box, x);
