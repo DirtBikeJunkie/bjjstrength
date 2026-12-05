@@ -124,6 +124,8 @@ All reads and writes are wrapped in try/catch; the app works (without saving) if
 
 `localStorage` is per origin. Anything the user logged in the original claude.ai artifact stays there. Once the app is hosted at a new URL, it starts fresh. The user chose no backups, so either accept the fresh start or (one time only, if they ask) write a small migration.
 
+The same applies to the current home, `https://dirtbikejunkie.github.io`. **Keep the app on that origin.** The owner's site lives at `swahidi.dev` (repo `aboutme`), and `swahidi.dev/bjj` is only a short link that redirects here. Don't give this repo a custom domain, and don't turn `aboutme` into the `DirtBikeJunkie.github.io` user site (which would serve this app at `swahidi.dev/bjjstrength/` and redirect the old address there). Either move strands the phone's data at the old origin and breaks the installed home-screen app.
+
 ## Constraints and preferences
 
 - Keep it a zero-build, single-file app unless there's a good reason to split it.
